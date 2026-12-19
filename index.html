@@ -1,0 +1,3352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patrimoine & Stratégie — Gestionnaire de Patrimoine Personnel</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style id="app-styles">
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .surface-card {
+      background: var(--card);
+      border: 1px solid var(--card-border, var(--border));
+      border-radius: 12px;
+    }
+    .surface-subtle {
+      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .tint-primary {
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+      color: var(--primary);
+    }
+    .tint-success {
+      background: color-mix(in srgb, var(--success) 13%, transparent);
+      color: var(--success);
+    }
+    .tint-warning {
+      background: color-mix(in srgb, var(--warning) 14%, transparent);
+      color: var(--warning);
+    }
+    .tint-error {
+      background: color-mix(in srgb, var(--error) 13%, transparent);
+      color: var(--error);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background: color-mix(in srgb, var(--foreground) 8%, var(--secondary));
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      color: var(--foreground);
+    }
+    .field-input {
+      width: 100%;
+      background: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus {
+      border-color: var(--primary);
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+    .nav-tab {
+      position: relative;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--foreground); }
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .chip-btn {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .chip-btn:hover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: color-mix(in srgb, var(--background) 60%, rgba(0,0,0,0.55));
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .chat-bubble-user {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 14px 14px 4px 14px;
+    }
+    .chat-bubble-bot {
+      background: var(--card);
+      border: 1px solid var(--card-border, var(--border));
+      color: var(--foreground);
+      border-radius: 14px 14px 14px 4px;
+    }
+    .prose-mini p { margin: 0 0 8px 0; }
+    .prose-mini p:last-child { margin-bottom: 0; }
+    .prose-mini ul { margin: 4px 0 8px 18px; padding: 0; list-style: disc; }
+    .prose-mini li { margin-bottom: 4px; }
+    .prose-mini strong { font-weight: 600; }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--foreground) 10%, transparent);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; color: black; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-6 pb-12">
+    <!-- Header -->
+    <header class="pt-4 pb-3 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight truncate">Patrimoine &amp; Stratégie</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">Gestionnaire patrimonial français · Barèmes &amp; fiscalité 2026</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <span id="demo-badge" class="hidden text-xs px-2.5 py-1 rounded-full tint-warning font-medium">Dossier exemple</span>
+        <button id="btn-quick-describe" class="btn-secondary text-xs px-3 py-1.5 cursor-pointer flex items-center gap-1.5" title="Décrire sa situation en langage naturel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Saisie libre</span>
+        </button>
+        <button id="btn-export" class="btn-secondary text-xs px-3 py-1.5 cursor-pointer" title="Exporter vos données en JSON">Exporter JSON</button>
+        <label class="btn-secondary text-xs px-3 py-1.5 cursor-pointer" title="Importer une sauvegarde JSON">
+          Importer
+          <input id="input-import" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="btn-download-app" class="btn-primary text-xs px-3 py-1.5 cursor-pointer" title="Enregistrer l'application autonome sur votre ordinateur">Télécharger (.html)</button>
+        <button id="btn-theme-standalone" class="hidden btn-secondary text-xs px-2.5 py-1.5 cursor-pointer" title="Changer le thème clair / sombre">Thème</button>
+        <button id="btn-reset" class="btn-ghost text-xs px-2.5 py-1.5 cursor-pointer" title="Réinitialiser ou charger l'exemple">Dossier</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-[var(--border)] mb-5 no-print" role="tablist">
+      <button class="nav-tab active" data-tab="overview" role="tab">Vue d'ensemble</button>
+      <button class="nav-tab" data-tab="family" role="tab">Famille &amp; Fiche d'impôt</button>
+      <button class="nav-tab" data-tab="assets" role="tab">Biens Mobiliers &amp; Immobiliers <span id="tab-asset-count" class="ml-1 text-xs px-1.5 py-0.5 rounded-full" style="background: color-mix(in srgb, var(--foreground) 8%, transparent);">0</span></button>
+      <button class="nav-tab" data-tab="advisor" role="tab">Conseiller &amp; Pistes d'amélioration <span id="tab-insight-count" class="ml-1 text-xs px-1.5 py-0.5 rounded-full tint-primary">0</span></button>
+    </nav>
+
+    <!-- Main Views -->
+    <main id="main-content"></main>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="hidden"></div>
+
+  <script id="app-script">
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 0. MODE AUTONOME HORS ANTIGRAVITY (THÈME CLAIR/SOMBRE AUTOMATIQUE)
+    // =========================================================================
+    const STANDALONE_THEMES = {
+      light: {
+        '--background': '#f8fafc',
+        '--content': '#ffffff',
+        '--card': '#ffffff',
+        '--card-border': '#e2e8f0',
+        '--border': '#e2e8f0',
+        '--sidebar': '#f1f5f9',
+        '--foreground': '#0f172a',
+        '--muted-foreground': '#475569',
+        '--placeholder': '#94a3b8',
+        '--primary': '#1d4ed8',
+        '--primary-foreground': '#ffffff',
+        '--secondary': '#f1f5f9',
+        '--secondary-foreground': '#0f172a',
+        '--accent': '#eff6ff',
+        '--link': '#1d4ed8',
+        '--success': '#15803d',
+        '--warning': '#b45309',
+        '--error': '#b91c1c',
+        '--chart-1': '#1d4ed8',
+        '--chart-2': '#0f766e',
+        '--chart-3': '#b45309',
+        '--chart-4': '#0369a1',
+        '--chart-5': '#475569',
+        '--chart-6': '#059669'
+      },
+      dark: {
+        '--background': '#0b1120',
+        '--content': '#111827',
+        '--card': '#111827',
+        '--card-border': '#1f2937',
+        '--border': '#1f2937',
+        '--sidebar': '#0f172a',
+        '--foreground': '#f1f5f9',
+        '--muted-foreground': '#94a3b8',
+        '--placeholder': '#64748b',
+        '--primary': '#3b82f6',
+        '--primary-foreground': '#ffffff',
+        '--secondary': '#1e293b',
+        '--secondary-foreground': '#f1f5f9',
+        '--accent': '#1e3a5f',
+        '--link': '#60a5fa',
+        '--success': '#22c55e',
+        '--warning': '#f59e0b',
+        '--error': '#f87171',
+        '--chart-1': '#3b82f6',
+        '--chart-2': '#14b8a6',
+        '--chart-3': '#f59e0b',
+        '--chart-4': '#38bdf8',
+        '--chart-5': '#94a3b8',
+        '--chart-6': '#34d399'
+      }
+    };
+
+    const THEME_PREF_KEY = 'patrimoine_theme_pref_v1';
+    let standaloneMode = false;
+    let standaloneTheme = 'light';
+
+    function applyStandaloneTheme(mode) {
+      standaloneTheme = mode === 'dark' ? 'dark' : 'light';
+      const tokens = STANDALONE_THEMES[standaloneTheme];
+      const rootStyle = document.documentElement.style;
+      for (const [k, v] of Object.entries(tokens)) {
+        rootStyle.setProperty(k, v);
+      }
+      document.body.style.fontFamily = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      const btn = document.getElementById('btn-theme-standalone');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.textContent = standaloneTheme === 'dark' ? 'Mode clair' : 'Mode sombre';
+      }
+    }
+
+    function initStandaloneBootstrap() {
+      const hostPrimary = typeof getComputedStyle === 'function'
+        ? getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()
+        : '';
+      if (!hostPrimary) {
+        standaloneMode = true;
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_PREF_KEY); } catch (e) {}
+        const prefersDark = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyStandaloneTheme(saved || (prefersDark ? 'dark' : 'light'));
+      }
+    }
+    initStandaloneBootstrap();
+
+    // =========================================================================
+    // 1. CONSTANTES FISCALES & PATRIMONIALES FRANCE 2026
+    // =========================================================================
+    const CURRENT_YEAR = 2026;
+    const IR_BRACKETS_2026 = [
+      { limit: 11600, rate: 0 },
+      { limit: 29579, rate: 0.11 },
+      { limit: 84577, rate: 0.30 },
+      { limit: 181917, rate: 0.41 },
+      { limit: Infinity, rate: 0.45 }
+    ];
+    const QF_HALF_PART_CAP = 1791;
+    const PFU_RATE = 0.30;
+    const PS_RATE = 0.172;
+    const IFI_THRESHOLD = 1300000;
+
+    // Barème fiscal article 669 CGI (valeur de la nue-propriété selon l'âge de l'usufruitier)
+    function getArticle669NpShare(age) {
+      const a = Number(age) || 70;
+      if (a < 21) return 0.10;
+      if (a < 31) return 0.20;
+      if (a < 41) return 0.30;
+      if (a < 51) return 0.40;
+      if (a < 61) return 0.50;
+      if (a < 71) return 0.60;
+      if (a < 81) return 0.70;
+      if (a < 91) return 0.80;
+      return 0.90;
+    }
+
+    // Dispositif Jeanbrun (art. 47 LF 2026, période 2026-2028)
+    const JEANBRUN_RULES = {
+      neuf: {
+        intermediaire: { rate: 0.035, cap: 8000, label: 'Intermédiaire (3,5 % / plaf. 8 000 €)' },
+        social:        { rate: 0.045, cap: 10000, label: 'Social (4,5 % / plaf. 10 000 €)' },
+        tres_social:   { rate: 0.055, cap: 12000, label: 'Très social (5,5 % / plaf. 12 000 €)' }
+      },
+      ancien_travaux: {
+        intermediaire: { rate: 0.030, cap: 8000, label: 'Ancien + travaux — Intermédiaire (3,0 % / plaf. 8 000 €)' },
+        social:        { rate: 0.035, cap: 10000, label: 'Ancien + travaux — Social (3,5 % / plaf. 10 000 €)' },
+        tres_social:   { rate: 0.040, cap: 12000, label: 'Ancien + travaux — Très social (4,0 % / plaf. 12 000 €)' }
+      }
+    };
+
+    const LIVRET_PRESETS = {
+      'Livret A': { rate: 1.70, cap: 22950, taxFree: true },
+      'LDDS': { rate: 1.70, cap: 12000, taxFree: true },
+      'LEP': { rate: 2.50, cap: 10000, taxFree: true },
+      'Livret Jeune': { rate: 2.50, cap: 1600, taxFree: true },
+      'Livret Bancaire': { rate: 1.50, cap: null, taxFree: false }
+    };
+
+    const ASSET_CATALOG = [
+      { type: 'livret', category: 'mobilier', title: 'Livrets (A, LDDS, LEP...)', short: 'Livret', desc: 'Épargne liquide de précaution (taux 2026 : 1,7 % LA/LDDS, 2,5 % LEP).' },
+      { type: 'assurance_vie', category: 'mobilier', title: 'Assurance-Vie', short: 'Assurance-Vie', desc: 'Fonds euros & UC, antériorité fiscale 8 ans, transmission hors succession.' },
+      { type: 'cat', category: 'mobilier', title: 'Compte à Terme (CAT)', short: 'CAT', desc: 'Placement bloqué à taux garanti avec date d\'échéance et fiscalité PFU.' },
+      { type: 'pel', category: 'mobilier', title: 'PEL', short: 'PEL', desc: 'Plan Épargne Logement : date d\'ouverture clé (fiscalité & échéance 15 ans).' },
+      { type: 'cel', category: 'mobilier', title: 'CEL', short: 'CEL', desc: 'Compte Épargne Logement (1,25 % brut en 2026, plafond 15 300 €).' },
+      { type: 'peg', category: 'mobilier', title: 'PEG / PEE (Épargne salariale)', short: 'PEG / PEE', desc: 'Plan d\'Épargne Groupe : abondement employeur, part bloquée 5 ans vs disponible.' },
+      { type: 'maison', category: 'immobilier', title: 'Maison (RP / Secondaire)', short: 'Maison', desc: 'Résidence principale (abattement IFI 30 %) ou secondaire, crédit & charges.' },
+      { type: 'jeanbrun', category: 'immobilier', title: 'Appartement en Jeanbrun', short: 'Jeanbrun', desc: 'Dispositif Relance Logement 2026 : amortissement 80 %, déficit foncier 10 700 €.' },
+      { type: 'nue_propriete', category: 'immobilier', title: 'Maison en Nue-Propriété', short: 'Nue-Propriété', desc: 'Démembrement (barème art. 669 CGI), hors IFI, pleine propriété à terme.' },
+      { type: 'autre_mobilier', category: 'mobilier', title: 'PEA / PER / CTO / SCPI', short: 'Autre financier', desc: 'Enveloppes complémentaires pour diversifier ou optimiser la fiscalité.' }
+    ];
+
+    const MARITAL_LABELS = {
+      marie: 'Marié(e)',
+      pacse: 'Pacsé(e)',
+      concubinage: 'Concubinage / Union libre',
+      celibataire: 'Célibataire',
+      divorce: 'Divorcé(e)',
+      veuf: 'Veuf / Veuve'
+    };
+
+    const REGIME_LABELS = {
+      communaute_reduite: 'Communauté réduite aux acquêts (légal)',
+      separation_biens: 'Séparation de biens',
+      communaute_universelle: 'Communauté universelle',
+      participation_acquets: 'Participation aux acquêts',
+      na: 'Non applicable'
+    };
+
+    const OBJECTIVE_LIST = [
+      { id: 'fiscalite', label: 'Réduire mes impôts (IR / IFI)' },
+      { id: 'retraite', label: 'Préparer la retraite' },
+      { id: 'transmission', label: 'Anticiper la transmission' },
+      { id: 'rendement', label: 'Dynamiser le rendement' },
+      { id: 'protection', label: 'Protéger le conjoint / la famille' },
+      { id: 'tresorerie', label: 'Optimiser la trésorerie' }
+    ];
+
+    // =========================================================================
+    // 2. DOSSIER EXEMPLE PAR DÉFAUT & DOSSIER VIERGE
+    // =========================================================================
+    function createDemoState() {
+      return {
+        isDemo: true,
+        family: {
+          status: 'marie',
+          regime: 'communaute_reduite',
+          hasTestament: false,
+          hasDonationDernierVivant: true,
+          age1: 49,
+          age2: 47,
+          profession1: 'Cadre ingénierie',
+          profession2: 'Responsable administrative',
+          children: [
+            { id: 'c1', name: 'Enfant 1', age: 18, fiscallyDependent: true },
+            { id: 'c2', name: 'Enfant 2', age: 15, fiscallyDependent: true }
+          ],
+          objectives: ['fiscalite', 'retraite', 'transmission', 'rendement'],
+          riskProfile: 'equilibre',
+          monthlySavings: 1200,
+          notes: 'Couple marié avec deux enfants à charge. Souhaite optimiser la fiscalité (TMI 30 %), arbitrer les liquidités/PEL/CAT et préparer les études et la retraite.'
+        },
+        tax: {
+          year: 2026,
+          rfr: 118500,
+          netTaxableIncome: 112000,
+          parts: 3,
+          taxPaid: 13850,
+          pasRate: 11.8,
+          foncierNet: 0,
+          rcm: 2650,
+          perPlafond: 14800,
+          rawText: ''
+        },
+        assets: [
+          {
+            id: 'a1', category: 'mobilier', type: 'livret', name: 'Livrets A & LDDS du foyer',
+            owner: 'commun', subType: 'Livret A', balance: 48000, rate: 1.70, taxFree: true,
+            notes: '2 Livrets A + 1 LDDS (trésorerie de précaution abondante).'
+          },
+          {
+            id: 'a2', category: 'mobilier', type: 'assurance_vie', name: 'Assurance-Vie Principale',
+            owner: 'declarant1', insurer: 'Contrat Multisupport', balance: 85000, totalPremiums: 68000,
+            openYear: 2016, premiumsBefore70: 68000, premiumsAfter70: 0,
+            euroShare: 72, euroRate: 2.8, ucRate: 5.5, fees: 0.75,
+            beneficiaryClause: 'standard',
+            notes: 'Ouverte il y a 10 ans (> 8 ans). Majoritairement en fonds euros.'
+          },
+          {
+            id: 'a3', category: 'mobilier', type: 'cat', name: 'Compte à Terme 24 mois',
+            owner: 'commun', bank: 'Banque principale', balance: 35000, rate: 2.75,
+            maturityDate: '2027-06', taxMode: 'pfu',
+            notes: 'Placé suite à une rentrée de trésorerie.'
+          },
+          {
+            id: 'a4', category: 'mobilier', type: 'pel', name: 'PEL Ancien (2014)',
+            owner: 'declarant1', balance: 42000, openYear: 2014, rate: 2.50, monthlyDeposit: 0,
+            notes: 'Atteint 12 ans en 2026 : intérêts désormais soumis à l\'IR + PS. Échéance 15 ans en 2029.'
+          },
+          {
+            id: 'a5', category: 'mobilier', type: 'cel', name: 'CEL',
+            owner: 'declarant2', balance: 11500, openYear: 2019, rate: 1.25,
+            notes: 'Ouvert après 2018 (soumis au PFU 30 % soit 0,88 % net).'
+          },
+          {
+            id: 'a6', category: 'mobilier', type: 'peg', name: 'PEG Entreprise',
+            owner: 'declarant1', company: 'Groupe Employeur', balance: 38000, availableBalance: 21000,
+            annualMatching: 2200, allocation: 'actionnariat_salarie', expectedRate: 5.0,
+            notes: '21 000 € déjà débloquables (> 5 ans), fortement concentrés sur le titre employeur.'
+          },
+          {
+            id: 'a7', category: 'immobilier', type: 'maison', name: 'Maison — Résidence Principale',
+            owner: 'commun', usage: 'rp', marketValue: 440000, debtRemaining: 95000,
+            loanRate: 1.45, monthlyPayment: 1380, loanEndYear: 2032, propertyTax: 2100, monthlyRent: 0, dpe: 'C',
+            notes: 'Crédit à taux très favorable (1,45 %) à conserver.'
+          },
+          {
+            id: 'a8', category: 'immobilier', type: 'jeanbrun', name: 'Appartement T2 — Dispositif Jeanbrun',
+            owner: 'commun', propertyKind: 'neuf', rentTier: 'intermediaire',
+            purchasePrice: 235000, marketValue: 235000, startYear: 2026,
+            monthlyRent: 760, annualCharges: 1850, annualLoanInterest: 6400,
+            debtRemaining: 210000, loanRate: 3.35, monthlyPayment: 1180, loanEndYear: 2046, dpe: 'A',
+            notes: 'Acquis en 2026 en VEFA / neuf, loué nu en loyer intermédiaire (engagement 9 ans jusqu\'en 2035).'
+          },
+          {
+            id: 'a9', category: 'immobilier', type: 'nue_propriete', name: 'Maison familiale en Nue-Propriété',
+            owner: 'declarant1', fullOwnershipValue: 340000, usufructType: 'viager',
+            usufructuaryAge: 76, remainingYears: 12, origin: 'donation_parents', ifiExempt: true,
+            notes: 'Reçue par donation avec réserve d\'usufruit des parents (76 ans). Hors assiette IFI.'
+          }
+        ],
+        chatHistory: []
+      };
+    }
+
+    function createEmptyState() {
+      return {
+        isDemo: false,
+        family: {
+          status: 'marie',
+          regime: 'communaute_reduite',
+          hasTestament: false,
+          hasDonationDernierVivant: false,
+          age1: 42,
+          age2: 40,
+          profession1: '',
+          profession2: '',
+          children: [],
+          objectives: ['fiscalite', 'retraite'],
+          riskProfile: 'equilibre',
+          monthlySavings: 500,
+          notes: ''
+        },
+        tax: {
+          year: 2026,
+          rfr: 0,
+          netTaxableIncome: 0,
+          parts: 2,
+          taxPaid: 0,
+          pasRate: 0,
+          foncierNet: 0,
+          rcm: 0,
+          perPlafond: 0,
+          rawText: ''
+        },
+        assets: [],
+        chatHistory: []
+      };
+    }
+
+    // =========================================================================
+    // 3. PERSISTANCE & ÉTAT GLOBAL
+    // =========================================================================
+    const STORAGE_KEY = 'patrimoine_strategie_fr_2026_v1';
+    let state = loadState();
+    let activeTab = 'overview';
+    let assetFilter = 'all'; // 'all' | 'mobilier' | 'immobilier'
+    let projectionYears = 10;
+    let projectionExtraMonthly = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.family && parsed.tax && Array.isArray(parsed.assets)) {
+            return parsed;
+          }
+        }
+      } catch (e) { /* ignore */ }
+      return createDemoState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore */ }
+    }
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    // =========================================================================
+    // 4. FORMATAGE & UTILITAIRES
+    // =========================================================================
+    const eurFmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    const pctFmt = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+    function fmtEur(n) {
+      return eurFmt.format(Math.round(Number(n) || 0));
+    }
+    function fmtPct(n) {
+      return pctFmt.format(Number(n) || 0) + ' %';
+    }
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function normalizeText(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    // =========================================================================
+    // 5. MOTEUR DE CALCUL PATRIMONIAL, FISCAL & JEANBRUN
+    // =========================================================================
+    function computeJeanbrunMetrics(asset, tmi) {
+      const kind = asset.propertyKind === 'ancien_travaux' ? 'ancien_travaux' : 'neuf';
+      const tier = asset.rentTier || 'intermediaire';
+      const rule = (JEANBRUN_RULES[kind] && JEANBRUN_RULES[kind][tier]) || JEANBRUN_RULES.neuf.intermediaire;
+      const purchasePrice = Number(asset.purchasePrice) || 0;
+      const baseAmortissable = purchasePrice * 0.80;
+      const theoreticalAmort = baseAmortissable * rule.rate;
+      const annualAmort = Math.min(theoreticalAmort, rule.cap);
+      const annualRent = (Number(asset.monthlyRent) || 0) * 12;
+      const charges = Number(asset.annualCharges) || 0;
+      const interests = Number(asset.annualLoanInterest) || 0;
+
+      // Ordre d'imputation fiscal (BOI-RFPI-BASE-30-20-10) :
+      // 1. Les intérêts d'emprunt s'imputent d'abord sur les loyers bruts.
+      // 2. Les autres charges + amortissement s'imputent ensuite et créent le déficit imputable sur le revenu global (plaf. 10 700 €).
+      const afterInterest = annualRent - interests;
+      const nonInterestCharges = charges + annualAmort;
+      const netFoncier = afterInterest - nonInterestCharges;
+
+      let deficitImputableGlobal = 0;
+      let deficitReportable = 0;
+      if (netFoncier < 0) {
+        const deficitHorsInterets = afterInterest >= 0
+          ? Math.max(0, nonInterestCharges - afterInterest)
+          : nonInterestCharges;
+        deficitImputableGlobal = Math.min(deficitHorsInterets, 10700);
+        deficitReportable = Math.max(0, -netFoncier - deficitImputableGlobal);
+      }
+
+      // Économie fiscale annuelle liée au dispositif Jeanbrun (comparé à un régime réel sans amortissement)
+      const baseWithoutAmort = afterInterest - charges;
+      const defHorsIntWithout = afterInterest >= 0 ? Math.max(0, charges - afterInterest) : charges;
+      const taxWithout = baseWithoutAmort > 0
+        ? baseWithoutAmort * (tmi + PS_RATE)
+        : -Math.min(defHorsIntWithout, 10700) * tmi;
+      const taxWith = netFoncier > 0
+        ? netFoncier * (tmi + PS_RATE)
+        : -deficitImputableGlobal * tmi;
+      const annualTaxSaving = Math.max(0, taxWithout - taxWith);
+
+      const endYear = (Number(asset.startYear) || CURRENT_YEAR) + 9;
+      const remainingEngagement = Math.max(0, endYear - CURRENT_YEAR);
+      const grossYield = purchasePrice > 0 ? (annualRent / purchasePrice) * 100 : 0;
+      const annualEffort = (Number(asset.monthlyPayment) || 0) * 12 + charges - annualRent - annualTaxSaving;
+
+      return {
+        rule,
+        baseAmortissable,
+        theoreticalAmort,
+        annualAmort,
+        annualRent,
+        netFoncier,
+        deficitImputableGlobal,
+        deficitReportable,
+        annualTaxSaving,
+        endYear,
+        remainingEngagement,
+        grossYield,
+        monthlyEffort: annualEffort / 12
+      };
+    }
+
+    function computeNueProprieteMetrics(asset) {
+      const fullVal = Number(asset.fullOwnershipValue) || 0;
+      let npPct = 0.70;
+      if (asset.usufructType === 'temporaire') {
+        const yrs = Math.max(1, Number(asset.remainingYears) || 10);
+        const tranches = Math.ceil(yrs / 10);
+        const usPct = Math.min(0.92, tranches * 0.23);
+        npPct = 1 - usPct;
+      } else {
+        npPct = getArticle669NpShare(asset.usufructuaryAge);
+      }
+      const fiscalNpValue = fullVal * npPct;
+      const latentReunionGain = fullVal - fiscalNpValue;
+      return { fullVal, npPct, usPct: 1 - npPct, fiscalNpValue, latentReunionGain };
+    }
+
+    function computeAssetValueAndYield(asset, tmi) {
+      let grossValue = 0;
+      let debt = 0;
+      let annualNetIncome = 0;
+      let annualGrossYieldPct = 0;
+      let annualNetYieldPct = 0;
+      let bucket = 'other';
+      let liquid = false;
+      let monthlyDebtPayment = 0;
+
+      switch (asset.type) {
+        case 'livret': {
+          grossValue = Number(asset.balance) || 0;
+          const r = (Number(asset.rate) || 0) / 100;
+          const effTax = asset.taxFree ? 0 : Math.min(PFU_RATE, tmi + PS_RATE);
+          annualGrossYieldPct = r * 100;
+          annualNetYieldPct = r * (1 - effTax) * 100;
+          annualNetIncome = grossValue * r * (1 - effTax);
+          bucket = 'liquidites';
+          liquid = true;
+          break;
+        }
+        case 'cat': {
+          grossValue = Number(asset.balance) || 0;
+          const r = (Number(asset.rate) || 0) / 100;
+          const effTax = asset.taxMode === 'bareme' ? (tmi + PS_RATE) : PFU_RATE;
+          annualGrossYieldPct = r * 100;
+          annualNetYieldPct = r * (1 - effTax) * 100;
+          annualNetIncome = grossValue * r * (1 - effTax);
+          bucket = 'liquidites';
+          liquid = false;
+          break;
+        }
+        case 'pel': {
+          grossValue = Number(asset.balance) || 0;
+          const r = (Number(asset.rate) || 0) / 100;
+          const openY = Number(asset.openYear) || 2020;
+          const age = CURRENT_YEAR - openY;
+          let effTax = PS_RATE;
+          if (openY >= 2018) effTax = Math.min(PFU_RATE, tmi + PS_RATE);
+          else if (age >= 12) effTax = Math.min(PFU_RATE, tmi + PS_RATE);
+          annualGrossYieldPct = r * 100;
+          annualNetYieldPct = r * (1 - effTax) * 100;
+          annualNetIncome = grossValue * r * (1 - effTax);
+          bucket = 'liquidites';
+          liquid = false;
+          break;
+        }
+        case 'cel': {
+          grossValue = Number(asset.balance) || 0;
+          const r = (Number(asset.rate) || 1.25) / 100;
+          const openY = Number(asset.openYear) || 2019;
+          const effTax = openY >= 2018 ? Math.min(PFU_RATE, tmi + PS_RATE) : PS_RATE;
+          annualGrossYieldPct = r * 100;
+          annualNetYieldPct = r * (1 - effTax) * 100;
+          annualNetIncome = grossValue * r * (1 - effTax);
+          bucket = 'liquidites';
+          liquid = true;
+          break;
+        }
+        case 'assurance_vie': {
+          grossValue = Number(asset.balance) || 0;
+          const euroShare = Math.min(100, Math.max(0, Number(asset.euroShare) || 50)) / 100;
+          const euroR = (Number(asset.euroRate) || 2.8) / 100;
+          const ucR = Math.max(0, ((Number(asset.ucRate) || 5.5) - (Number(asset.fees) || 0.7)) / 100);
+          const blended = euroShare * euroR + (1 - euroShare) * ucR;
+          const age = CURRENT_YEAR - (Number(asset.openYear) || CURRENT_YEAR);
+          // Fiscalité moyenne estimée à la sortie (PS + IR réduit après 8 ans)
+          const effTax = age >= 8 ? (PS_RATE + 0.03) : PFU_RATE;
+          annualGrossYieldPct = blended * 100;
+          annualNetYieldPct = blended * (1 - effTax) * 100;
+          annualNetIncome = grossValue * blended * (1 - effTax);
+          bucket = 'assurance_vie';
+          liquid = false;
+          break;
+        }
+        case 'peg': {
+          grossValue = Number(asset.balance) || 0;
+          const r = (Number(asset.expectedRate) || 4.0) / 100;
+          annualGrossYieldPct = r * 100;
+          annualNetYieldPct = r * (1 - PS_RATE) * 100;
+          annualNetIncome = grossValue * r * (1 - PS_RATE);
+          bucket = 'epargne_salariale';
+          liquid = (Number(asset.availableBalance) || 0) > 0;
+          break;
+        }
+        case 'maison': {
+          grossValue = Number(asset.marketValue) || 0;
+          debt = Number(asset.debtRemaining) || 0;
+          monthlyDebtPayment = Number(asset.monthlyPayment) || 0;
+          if (asset.usage === 'locatif') {
+            const rent = (Number(asset.monthlyRent) || 0) * 12;
+            const net = Math.max(0, rent - (Number(asset.propertyTax) || 0));
+            annualNetIncome = net * (1 - tmi - PS_RATE);
+            annualGrossYieldPct = grossValue > 0 ? (rent / grossValue) * 100 : 0;
+            annualNetYieldPct = grossValue > 0 ? (annualNetIncome / grossValue) * 100 : 0;
+            bucket = 'immo_locatif';
+          } else {
+            annualGrossYieldPct = 0;
+            annualNetYieldPct = 0;
+            annualNetIncome = -(Number(asset.propertyTax) || 0);
+            bucket = 'immo_usage';
+          }
+          break;
+        }
+        case 'jeanbrun': {
+          grossValue = Number(asset.marketValue) || Number(asset.purchasePrice) || 0;
+          debt = Number(asset.debtRemaining) || 0;
+          monthlyDebtPayment = Number(asset.monthlyPayment) || 0;
+          const jb = computeJeanbrunMetrics(asset, tmi);
+          annualGrossYieldPct = jb.grossYield;
+          const netCashBeforeLoan = jb.annualRent - (Number(asset.annualCharges) || 0) + jb.annualTaxSaving;
+          annualNetIncome = netCashBeforeLoan;
+          annualNetYieldPct = grossValue > 0 ? (netCashBeforeLoan / grossValue) * 100 : 0;
+          bucket = 'immo_locatif';
+          break;
+        }
+        case 'nue_propriete': {
+          const np = computeNueProprieteMetrics(asset);
+          grossValue = np.fiscalNpValue;
+          debt = 0;
+          // Rendement capitalisé implicite via revalorisation mécanique vers la pleine propriété
+          const horizon = Math.max(3, Number(asset.remainingYears) || Math.max(5, 88 - (Number(asset.usufructuaryAge) || 75)));
+          const implicitRate = np.fiscalNpValue > 0 ? (Math.pow(np.fullVal / np.fiscalNpValue, 1 / horizon) - 1) * 100 : 0;
+          annualGrossYieldPct = implicitRate;
+          annualNetYieldPct = implicitRate; // exonéré de droits à la réunion
+          annualNetIncome = 0;
+          bucket = 'nue_propriete';
+          break;
+        }
+        default: {
+          grossValue = Number(asset.balance) || 0;
+          const r = (Number(asset.expectedRate) || 5.0) / 100;
+          const effTax = asset.wrapper === 'PEA' ? PS_RATE : PFU_RATE;
+          annualGrossYieldPct = r * 100;
+          annualNetYieldPct = r * (1 - effTax) * 100;
+          annualNetIncome = grossValue * r * (1 - effTax);
+          bucket = 'autres_financiers';
+          break;
+        }
+      }
+
+      return {
+        grossValue,
+        debt,
+        netValue: grossValue - debt,
+        annualNetIncome,
+        annualGrossYieldPct,
+        annualNetYieldPct,
+        bucket,
+        liquid,
+        monthlyDebtPayment
+      };
+    }
+
+    function computeIncomeTax2026(netTaxableIncome, parts, isCouple) {
+      const income = Math.max(0, Number(netTaxableIncome) || 0);
+      const p = Math.max(1, Number(parts) || 1);
+      const baseParts = isCouple ? 2 : 1;
+
+      function taxForParts(inc, pts) {
+        const qf = inc / pts;
+        let taxPerPart = 0;
+        let prev = 0;
+        let tmi = 0;
+        for (const b of IR_BRACKETS_2026) {
+          if (qf > prev) {
+            const slice = Math.min(qf, b.limit) - prev;
+            taxPerPart += slice * b.rate;
+            tmi = b.rate;
+            prev = b.limit;
+          } else {
+            break;
+          }
+        }
+        return { tax: Math.round(taxPerPart * pts), tmi, qf };
+      }
+
+      const full = taxForParts(income, p);
+      if (p <= baseParts) {
+        return {
+          estimatedTax: full.tax,
+          tmi: full.tmi,
+          qf: full.qf,
+          avgRate: income > 0 ? (full.tax / income) * 100 : 0,
+          qfCapped: false
+        };
+      }
+      // Vérification du plafonnement du quotient familial
+      const base = taxForParts(income, baseParts);
+      const extraHalfParts = (p - baseParts) * 2;
+      const maxAdvantage = extraHalfParts * QF_HALF_PART_CAP;
+      const rawAdvantage = base.tax - full.tax;
+      const qfCapped = rawAdvantage > maxAdvantage;
+      const estimatedTax = qfCapped ? Math.round(base.tax - maxAdvantage) : full.tax;
+      return {
+        estimatedTax,
+        tmi: qfCapped ? base.tmi : full.tmi,
+        qf: full.qf,
+        avgRate: income > 0 ? (estimatedTax / income) * 100 : 0,
+        qfCapped
+      };
+    }
+
+    function computeIFI(netTaxableRealEstate) {
+      if (netTaxableRealEstate < IFI_THRESHOLD) return 0;
+      const brackets = [
+        { from: 800000, to: 1300000, rate: 0.005 },
+        { from: 1300000, to: 2570000, rate: 0.007 },
+        { from: 2570000, to: 5000000, rate: 0.010 },
+        { from: 5000000, to: 10000000, rate: 0.0125 },
+        { from: 10000000, to: Infinity, rate: 0.015 }
+      ];
+      let tax = 0;
+      for (const b of brackets) {
+        if (netTaxableRealEstate > b.from) {
+          tax += (Math.min(netTaxableRealEstate, b.to) - b.from) * b.rate;
+        }
+      }
+      // Décote entre 1,3 M€ et 1,4 M€
+      if (netTaxableRealEstate <= 1400000) {
+        tax -= (17500 - 0.0125 * netTaxableRealEstate);
+      }
+      return Math.max(0, Math.round(tax));
+    }
+
+    function computeSuggestedParts(family) {
+      const isCouple = family.status === 'marie' || family.status === 'pacse';
+      let parts = isCouple ? 2 : 1;
+      const depChildren = (family.children || []).filter(c => c.fiscallyDependent).length;
+      if (depChildren === 1) parts += 0.5;
+      else if (depChildren === 2) parts += 1;
+      else if (depChildren >= 3) parts += 1 + (depChildren - 2);
+      return parts;
+    }
+
+    function computeAnalytics(st) {
+      const isCouple = st.family.status === 'marie' || st.family.status === 'pacse';
+      const taxCalc = computeIncomeTax2026(st.tax.netTaxableIncome, st.tax.parts || computeSuggestedParts(st.family), isCouple);
+      const tmi = taxCalc.tmi;
+
+      let totalGross = 0;
+      let totalDebt = 0;
+      let totalImmobilierGross = 0;
+      let totalMobilierGross = 0;
+      let totalLiquid = 0;
+      let totalMonthlyDebt = 0;
+      let totalFinancialNetIncome = 0;
+      let totalFinancialCapital = 0;
+      let totalJeanbrunTaxSaving = 0;
+      let totalNpLatentGain = 0;
+      let ifiGrossRealEstate = 0;
+      let ifiDebts = 0;
+
+      const buckets = {
+        immo_usage: 0,
+        immo_locatif: 0,
+        nue_propriete: 0,
+        liquidites: 0,
+        assurance_vie: 0,
+        epargne_salariale: 0,
+        autres_financiers: 0
+      };
+
+      const assetDetails = st.assets.map(asset => {
+        const m = computeAssetValueAndYield(asset, tmi);
+        totalGross += m.grossValue;
+        totalDebt += m.debt;
+        totalMonthlyDebt += m.monthlyDebtPayment;
+        buckets[m.bucket] = (buckets[m.bucket] || 0) + m.grossValue;
+
+        if (asset.category === 'immobilier') {
+          totalImmobilierGross += m.grossValue;
+          if (asset.type === 'maison') {
+            const val = Number(asset.marketValue) || 0;
+            ifiGrossRealEstate += asset.usage === 'rp' ? val * 0.70 : val;
+            ifiDebts += Number(asset.debtRemaining) || 0;
+          } else if (asset.type === 'jeanbrun') {
+            ifiGrossRealEstate += Number(asset.marketValue) || Number(asset.purchasePrice) || 0;
+            ifiDebts += Number(asset.debtRemaining) || 0;
+            const jb = computeJeanbrunMetrics(asset, tmi);
+            totalJeanbrunTaxSaving += jb.annualTaxSaving;
+          } else if (asset.type === 'nue_propriete') {
+            const np = computeNueProprieteMetrics(asset);
+            totalNpLatentGain += np.latentReunionGain;
+            if (!asset.ifiExempt) ifiGrossRealEstate += np.fiscalNpValue;
+          }
+        } else {
+          totalMobilierGross += m.grossValue;
+          totalFinancialCapital += m.grossValue;
+          totalFinancialNetIncome += m.annualNetIncome;
+          if (asset.type === 'livret' || asset.type === 'cel') {
+            totalLiquid += m.grossValue;
+          } else if (asset.type === 'peg') {
+            totalLiquid += Number(asset.availableBalance) || 0;
+          }
+        }
+        return { asset, metrics: m };
+      });
+
+      const totalNet = totalGross - totalDebt;
+      const ifiNetBase = Math.max(0, ifiGrossRealEstate - ifiDebts);
+      const ifiTax = computeIFI(ifiNetBase);
+      const avgFinancialNetYield = totalFinancialCapital > 0 ? (totalFinancialNetIncome / totalFinancialCapital) * 100 : 0;
+      const debtRatio = totalGross > 0 ? (totalDebt / totalGross) * 100 : 0;
+      const monthlyIncomeEst = (Number(st.tax.netTaxableIncome) || 0) / 12;
+      const effortDebtRatio = monthlyIncomeEst > 0 ? (totalMonthlyDebt / monthlyIncomeEst) * 100 : 0;
+      const immoShare = totalGross > 0 ? (totalImmobilierGross / totalGross) * 100 : 0;
+      const mobilierShare = totalGross > 0 ? (totalMobilierGross / totalGross) * 100 : 0;
+
+      // Éligibilité LEP 2026 (environ 23 028 € pour 1 part + ~6 150 € par demi-part)
+      const lepThreshold = 23028 + Math.max(0, ((st.tax.parts || 1) - 1) * 2) * 6150;
+      const lepEligible = (Number(st.tax.rfr) || 0) > 0 && Number(st.tax.rfr) <= lepThreshold;
+
+      // Score patrimonial synthétique (sur 100)
+      const scores = computeScores(st, {
+        totalGross, totalNet, totalDebt, totalLiquid, totalFinancialCapital,
+        avgFinancialNetYield, immoShare, debtRatio, tmi, ifiNetBase
+      });
+
+      const insights = generateInsights(st, {
+        taxCalc, tmi, totalGross, totalNet, totalDebt, totalLiquid, totalFinancialCapital,
+        avgFinancialNetYield, immoShare, debtRatio, ifiNetBase, ifiTax, lepEligible, lepThreshold,
+        totalJeanbrunTaxSaving, totalNpLatentGain, buckets, isCouple
+      });
+
+      return {
+        isCouple,
+        taxCalc,
+        tmi,
+        totalGross,
+        totalDebt,
+        totalNet,
+        totalImmobilierGross,
+        totalMobilierGross,
+        totalLiquid,
+        totalMonthlyDebt,
+        totalFinancialCapital,
+        totalFinancialNetIncome,
+        avgFinancialNetYield,
+        totalJeanbrunTaxSaving,
+        totalNpLatentGain,
+        debtRatio,
+        effortDebtRatio,
+        immoShare,
+        mobilierShare,
+        ifiGrossRealEstate,
+        ifiNetBase,
+        ifiTax,
+        lepEligible,
+        lepThreshold,
+        buckets,
+        assetDetails,
+        scores,
+        insights
+      };
+    }
+
+    function computeScores(st, a) {
+      // Diversification
+      let div = 55;
+      if (a.totalGross > 0) {
+        if (a.immoShare >= 35 && a.immoShare <= 72) div += 30;
+        else if (a.immoShare > 82 || a.immoShare < 15) div -= 15;
+        else div += 12;
+        const typesCount = new Set(st.assets.map(x => x.type)).size;
+        div += Math.min(15, typesCount * 3);
+      } else {
+        div = 0;
+      }
+
+      // Liquidité / Sécurité
+      let liq = 50;
+      if (a.totalLiquid >= 15000 && a.totalLiquid <= 55000) liq = 90;
+      else if (a.totalLiquid > 55000) liq = 72; // excès de cash sous-rémunéré
+      else if (a.totalLiquid >= 8000) liq = 70;
+      else liq = 35;
+
+      // Rendement financier
+      let rend = a.totalFinancialCapital === 0 ? 40 : Math.min(95, Math.max(25, Math.round(a.avgFinancialNetYield * 22)));
+
+      // Protection & Transmission
+      let trans = 60;
+      if (st.family.status === 'pacse' && !st.family.hasTestament) trans -= 30;
+      if (st.family.status === 'concubinage' && !st.family.hasTestament) trans -= 35;
+      if (st.family.status === 'marie' && st.family.hasDonationDernierVivant) trans += 15;
+      if (st.assets.some(x => x.type === 'assurance_vie')) trans += 15;
+      if (st.assets.some(x => x.type === 'nue_propriete')) trans += 10;
+
+      // Fiscalité
+      let fisc = 65;
+      if (a.tmi >= 0.30 && (Number(st.tax.perPlafond) || 0) > 5000 && !st.assets.some(x => x.wrapper === 'PER')) fisc -= 12;
+      if (st.assets.some(x => x.type === 'jeanbrun')) fisc += 15;
+      if (st.assets.some(x => x.type === 'assurance_vie' && (CURRENT_YEAR - (x.openYear || CURRENT_YEAR)) >= 8)) fisc += 10;
+      if (st.assets.some(x => x.type === 'pel' && (CURRENT_YEAR - (x.openYear || CURRENT_YEAR)) >= 12)) fisc -= 8;
+
+      const clamp = v => Math.max(10, Math.min(98, Math.round(v)));
+      const global = st.assets.length === 0 ? 0 : clamp((clamp(div) + clamp(liq) + clamp(rend) + clamp(trans) + clamp(fisc)) / 5);
+      return {
+        global,
+        diversification: clamp(div),
+        liquidite: clamp(liq),
+        rendement: clamp(rend),
+        transmission: clamp(trans),
+        fiscalite: clamp(fisc)
+      };
+    }
+
+    // =========================================================================
+    // 6. MOTEUR DE DIAGNOSTIC & PISTES D'AMÉLIORATION CHIFFRÉES
+    // =========================================================================
+    function generateInsights(st, a) {
+      const list = [];
+      const tmiPct = Math.round(a.tmi * 100);
+
+      // 1. Alerte protection familiale (PACS / Concubinage sans testament)
+      if ((st.family.status === 'pacse' || st.family.status === 'concubinage') && !st.family.hasTestament) {
+        list.push({
+          id: 'ins_testament',
+          priority: 'high',
+          category: 'Transmission & Protection',
+          title: st.family.status === 'pacse' ? 'PACS sans testament : le partenaire n\'hérite pas' : 'Concubinage : droits de succession à 60 % entre partenaires',
+          impact: 'Priorité juridique absolue',
+          summary: st.family.status === 'pacse'
+            ? 'Bien que le partenaire de PACS soit exonéré de droits de succession, il n\'est pas héritier légal sans testament. En présence d\'enfants, la quotité disponible peut lui être léguée par testament olographe ou authentique.'
+            : 'En concubinage, les concubins sont considérés comme tiers (60 % de droits après 1 594 € d\'abattement). PACS + testament ou assurance-vie avec clause dédiée sont essentiels.',
+          action: 'Rédiger un testament (chez le notaire) et vérifier les clauses bénéficiaires d\'assurance-vie.'
+        });
+      }
+
+      // 2. Excédent de trésorerie sur livrets réglementés / bancaires
+      const livrets = st.assets.filter(x => x.type === 'livret');
+      const totalLivrets = livrets.reduce((s, x) => s + (Number(x.balance) || 0), 0);
+      const precautionTarget = Math.max(15000, Math.min(35000, ((Number(st.tax.netTaxableIncome) || 50000) / 12) * 4));
+      if (totalLivrets > precautionTarget + 8000) {
+        const surplus = Math.round(totalLivrets - precautionTarget);
+        const gainAnnuel = Math.round(surplus * 0.025); // +2,5 % net d'écart espéré
+        list.push({
+          id: 'ins_livrets_surplus',
+          priority: 'high',
+          category: 'Trésorerie & Rendement',
+          title: `Excédent de ${fmtEur(surplus)} sur vos livrets (à ~1,7 % net)`,
+          impact: `+${fmtEur(gainAnnuel)} / an potentiels`,
+          summary: `Vos livrets cumulent ${fmtEur(totalLivrets)}, alors qu'une épargne de précaution de ${fmtEur(precautionTarget)} (4 mois de revenus) suffit généralement. Au 1er août 2026, le Livret A et le LDDS rapportent 1,70 %.`,
+          action: `Redéployer progressivement ${fmtEur(surplus)} vers votre Assurance-Vie (si > 8 ans ou avant 70 ans) ou un PEA diversifié (ETF Monde) selon votre horizon.`
+        });
+      }
+
+      // 3. Audit PEL (ancien > 12 ans ou faible taux)
+      st.assets.filter(x => x.type === 'pel').forEach(pel => {
+        const openY = Number(pel.openYear) || 2020;
+        const age = CURRENT_YEAR - openY;
+        const bal = Number(pel.balance) || 0;
+        const netRate = (Number(pel.rate) || 0) * (1 - (openY >= 2018 || age >= 12 ? Math.min(PFU_RATE, a.tmi + PS_RATE) : PS_RATE));
+        if (openY < 2018 && age >= 12) {
+          const expiresIn = openY >= 2011 ? (openY + 15 - CURRENT_YEAR) : null;
+          list.push({
+            id: 'ins_pel_' + pel.id,
+            priority: 'medium',
+            category: 'Épargne Bancaire',
+            title: `${pel.name} : seuil des 12 ans franchi (${fmtPct(netRate)} net)`,
+            impact: expiresIn !== null ? `Clôture auto dans ${Math.max(0, expiresIn)} an(s)` : 'Fiscalité alourdie',
+            summary: `Ouvert en ${openY}, ce PEL de ${fmtEur(bal)} voit ses intérêts désormais soumis à l'IR + PS (PFU 30 % par défaut), réduisant son rendement net à ${fmtPct(netRate)}.${expiresIn !== null ? ` Ouvert après mars 2011, il sera transformé automatiquement en livret fiscalisé à ses 15 ans (en ${openY + 15}).` : ''}`,
+            action: `Comparer son taux net (${fmtPct(netRate)}) aux fonds euros récents (~2,8–3,5 % brut) ou au PEA. Préparer sa réallocation avant son 15e anniversaire.`
+          });
+        } else if (netRate < 1.6 && bal > 5000) {
+          list.push({
+            id: 'ins_pel_low_' + pel.id,
+            priority: 'medium',
+            category: 'Épargne Bancaire',
+            title: `${pel.name} sous-performe les livrets réglementés (${fmtPct(netRate)} net)`,
+            impact: `+${fmtEur(bal * 0.015)} / an en arbitrant`,
+            summary: `Avec un taux brut de ${fmtPct(pel.rate)} soumis au PFU 30 %, ce PEL de ${fmtEur(bal)} ne rapporte que ${fmtPct(netRate)} net — moins que le Livret A (1,70 % net) ou une bonne Assurance-Vie.`,
+            action: 'Sauf projet immobilier proche utilisant ses droits à prêt, envisager sa clôture pour réallouer vers Assurance-Vie ou PEA.'
+          });
+        }
+      });
+
+      // 4. Audit CEL
+      st.assets.filter(x => x.type === 'cel').forEach(cel => {
+        const bal = Number(cel.balance) || 0;
+        const openY = Number(cel.openYear) || 2019;
+        const netRate = (Number(cel.rate) || 1.25) * (openY >= 2018 ? 0.70 : 0.828);
+        if (bal >= 3000) {
+          list.push({
+            id: 'ins_cel_' + cel.id,
+            priority: 'low',
+            category: 'Épargne Bancaire',
+            title: `${cel.name} (${fmtEur(bal)}) : rendement net limité à ${fmtPct(netRate)}`,
+            impact: 'Trésorerie peu productive',
+            summary: `Le CEL rémunère 1,25 % brut au 1er août 2026 (${fmtPct(netRate)} net après fiscalité). Il n'a d'intérêt majeur que si vous prévoyez d'utiliser ses droits à prêt travaux/immobilier.`,
+            action: 'Ne laisser que le minimum (300 €) pour conserver les droits acquis, et arbitrer le solde vers un support mieux rémunéré.'
+          });
+        }
+      });
+
+      // 5. Audit Compte à Terme (CAT)
+      st.assets.filter(x => x.type === 'cat').forEach(cat => {
+        const bal = Number(cat.balance) || 0;
+        const netRate = (Number(cat.rate) || 0) * (1 - PFU_RATE);
+        list.push({
+          id: 'ins_cat_' + cat.id,
+          priority: 'medium',
+          category: 'Trésorerie & Rendement',
+          title: `Préparer l'échéance de ${cat.name} (${cat.maturityDate || 'à préciser'})`,
+          impact: `${fmtPct(netRate)} net après PFU`,
+          summary: `Votre CAT de ${fmtEur(bal)} rapporte ${fmtPct(cat.rate)} brut, soit ${fmtPct(netRate)} net après PFU (30 %). À l'échéance, les intérêts sont immédiatement fiscalisés contrairement à l'Assurance-Vie ou au PEA qui capitalisent en franchise d'IR.`,
+          action: a.tmi <= 0.11
+            ? 'Votre TMI est ≤ 11 % : vérifier l\'option pour le barème progressif (case 2OP) au lieu du PFU lors de votre déclaration d\'impôts.'
+            : 'À l\'échéance, éviter le renouvellement automatique à taux bas : réinvestir sur Assurance-Vie ou PEA si vous n\'avez pas besoin de ce capital à court terme.'
+        });
+      });
+
+      // 6. Audit PEG / PEE (part disponible + concentration actionnariat salarié)
+      st.assets.filter(x => x.type === 'peg').forEach(peg => {
+        const avail = Number(peg.availableBalance) || 0;
+        const bal = Number(peg.balance) || 0;
+        if (avail >= 5000 || peg.allocation === 'actionnariat_salarie') {
+          list.push({
+            id: 'ins_peg_' + peg.id,
+            priority: peg.allocation === 'actionnariat_salarie' && avail > 10000 ? 'high' : 'medium',
+            category: 'Épargne Salariale',
+            title: `${peg.name} : ${fmtEur(avail)} disponibles${peg.allocation === 'actionnariat_salarie' ? ' (risque de concentration)' : ''}`,
+            impact: 'Exonéré d\'IR à la sortie (PS 17,2 % seuls)',
+            summary: `Sur ${fmtEur(bal)}, ${fmtEur(avail)} ont dépassé le blocage de 5 ans et peuvent être retirés sans impôt sur le revenu (uniquement 17,2 % de prélèvements sociaux sur les gains).${peg.allocation === 'actionnariat_salarie' ? ' Être investi en actions de son propre employeur cumule risque professionnel et risque patrimonial.' : ''}`,
+            action: 'Profiter chaque année du plafond d\'abondement employeur, mais sécuriser/diversifier la part déjà disponible (> 5 ans) vers un PEA (ETF diversifié) ou votre Assurance-Vie.'
+          });
+        }
+      });
+
+      // 7. Audit Assurance-Vie (antériorité, allocation, 70 ans, clause bénéficiaire)
+      const avs = st.assets.filter(x => x.type === 'assurance_vie');
+      avs.forEach(av => {
+        const age = CURRENT_YEAR - (Number(av.openYear) || CURRENT_YEAR);
+        const bal = Number(av.balance) || 0;
+        const pv = Math.max(0, bal - (Number(av.totalPremiums) || bal));
+        if (age >= 8 && pv > 4000) {
+          const abattement = a.isCouple ? 9200 : 4600;
+          list.push({
+            id: 'ins_av_purge_' + av.id,
+            priority: 'medium',
+            category: 'Assurance-Vie',
+            title: `${av.name} (> 8 ans) : utilisez l'abattement annuel de ${fmtEur(abattement)}`,
+            impact: 'Purge de plus-values sans IR',
+            summary: `Votre contrat ouvert en ${av.openYear} dispose de ${fmtEur(pv)} de plus-values latentes. Chaque année, les rachats bénéficient d'un abattement d'IR de ${fmtEur(abattement)} sur les gains (seuls les PS 17,2 % s'appliquent sur la part UC).`,
+            action: (Number(av.euroShare) || 0) > 65 && st.family.riskProfile !== 'prudent'
+              ? `Diversifier progressivement une partie des ${av.euroShare} % de fonds euros vers des UC peu chargées (ETF / fonds diversifiés) et contrôler les frais (${fmtPct(av.fees)}).`
+              : 'Conserver cette enveloppe mature et vérifier que la clause bénéficiaire est parfaitement alignée avec votre situation familiale.'
+          });
+        }
+        if ((st.family.age1 >= 62 && st.family.age1 < 70) || (st.family.age2 && st.family.age2 >= 62 && st.family.age2 < 70)) {
+          list.push({
+            id: 'ins_av_70_' + av.id,
+            priority: 'high',
+            category: 'Transmission',
+            title: 'Fenêtre fiscale avant 70 ans sur l\'Assurance-Vie (art. 990 I)',
+            impact: '152 500 € exonérés / bénéficiaire',
+            summary: 'Les versements effectués avant vos 70 ans profitent d\'un abattement de 152 500 € par bénéficiaire (hors succession). Après 70 ans, l\'abattement tombe à 30 500 € tous bénéficiaires confondus (art. 757 B).',
+            action: 'Planifier vos versements majeurs avant 70 ans et, si besoin, ouvrir un second contrat dédié après 70 ans pour isoler les compartiments fiscaux.'
+          });
+        }
+      });
+
+      // 8. Dispositif Jeanbrun
+      st.assets.filter(x => x.type === 'jeanbrun').forEach(jbAsset => {
+        const jb = computeJeanbrunMetrics(jbAsset, a.tmi);
+        list.push({
+          id: 'ins_jb_' + jbAsset.id,
+          priority: 'medium',
+          category: 'Immobilier — Jeanbrun',
+          title: `${jbAsset.name} : amortissement ${fmtEur(jb.annualAmort)}/an → ${fmtEur(jb.annualTaxSaving)}/an d'impôt économisé`,
+          impact: `Engagement 9 ans (jusqu'en ${jb.endYear})`,
+          summary: `Base amortissable de ${fmtEur(jb.baseAmortissable)} (80 % du prix). Résultat foncier estimé : ${fmtEur(jb.netFoncier)}/an.${jb.deficitImputableGlobal > 0 ? ` Déficit imputable sur le revenu global : ${fmtEur(jb.deficitImputableGlobal)}/an (plafond 10 700 €).` : ''}${jb.deficitReportable > 0 ? ` Surplus reportable 10 ans sur revenus fonciers : ${fmtEur(jb.deficitReportable)}/an.` : ''}`,
+          action: 'Conserver rigoureusement les justificatifs de plafonds de loyers et de ressources locataires (location nue, résidence principale, hors famille jusqu\'au 2e degré) pendant les 9 ans.'
+        });
+      });
+
+      // 9. Nue-propriété
+      st.assets.filter(x => x.type === 'nue_propriete').forEach(npAsset => {
+        const np = computeNueProprieteMetrics(npAsset);
+        list.push({
+          id: 'ins_np_' + npAsset.id,
+          priority: 'low',
+          category: 'Démembrement & IFI',
+          title: `${npAsset.name} : +${fmtEur(np.latentReunionGain)} récupérés à terme sans droits`,
+          impact: npAsset.ifiExempt ? 'Hors assiette IFI' : 'À vérifier à l\'IFI',
+          summary: `Valeur pleine propriété ${fmtEur(np.fullVal)} → valeur fiscale nue-propriété ${fmtEur(np.fiscalNpValue)} (${Math.round(np.npPct * 100)} %, art. 669 CGI). À l'extinction de l'usufruit, la pleine propriété se reconstitue sans droits de succession (art. 1133 CGI).`,
+          action: 'Prévoir une poche de réserve pour les éventuels gros travaux (art. 606 Code civil : toiture, gros murs) qui restent à la charge du nu-propriétaire.'
+        });
+      });
+
+      // 10. Optimisation Fiche d'impôt : PER si TMI >= 30 %
+      const perPlafond = Number(st.tax.perPlafond) || 0;
+      if (a.tmi >= 0.30 && perPlafond >= 2000) {
+        const suggestedVersement = Math.min(perPlafond, Math.max(4000, Math.round((Number(st.family.monthlySavings) || 500) * 6)));
+        const taxSaved = Math.round(suggestedVersement * a.tmi);
+        list.push({
+          id: 'ins_per',
+          priority: 'high',
+          category: 'Fiscalité — Fiche d\'impôt',
+          title: `TMI à ${tmiPct} % et plafond PER disponible de ${fmtEur(perPlafond)}`,
+          impact: `-${fmtEur(taxSaved)} d'impôt pour ${fmtEur(suggestedVersement)} versés`,
+          summary: `Votre avis d'imposition indique un plafond épargne retraite inutilisé de ${fmtEur(perPlafond)}. À votre TMI de ${tmiPct} %, chaque 1 000 € versés sur un PER individuel réduit votre impôt de ${tmiPct * 10} € (effet de levier fiscal fort si votre TMI baisse à la retraite).`,
+          action: `Envisager un versement calibré de ${fmtEur(suggestedVersement)} avant le 31 décembre sur un PER sans frais d'entrée (attention : capital bloqué jusqu'à la retraite sauf achat RP).`
+        });
+      }
+
+      // 11. Vigilance IFI
+      if (a.ifiNetBase >= 1000000) {
+        list.push({
+          id: 'ins_ifi',
+          priority: a.ifiNetBase >= IFI_THRESHOLD ? 'high' : 'medium',
+          category: 'Fiscalité — IFI',
+          title: a.ifiNetBase >= IFI_THRESHOLD ? `Assujetti à l'IFI : impôt estimé ${fmtEur(a.ifiTax)} / an` : `Vigilance IFI : patrimoine immo taxable à ${fmtEur(a.ifiNetBase)}`,
+          impact: `Seuil IFI : 1 300 000 €`,
+          summary: `Votre assiette immobilière nette taxable (après abattement 30 % sur la résidence principale et exclusion de la nue-propriété) atteint ${fmtEur(a.ifiNetBase)}.`,
+          action: 'Privilégier désormais les actifs financiers (Assurance-Vie, PEA) ou l\'acquisition de parts en nue-propriété pour ne pas alourdir la base IFI.'
+        });
+      }
+
+      // 12. Éligibilité LEP
+      if (a.lepEligible && !st.assets.some(x => x.type === 'livret' && x.subType === 'LEP')) {
+        list.push({
+          id: 'ins_lep',
+          priority: 'high',
+          category: 'Trésorerie & Rendement',
+          title: 'Vous êtes éligible au LEP (2,50 % net garanti)',
+          impact: '+250 € / an net pour 10 000 €',
+          summary: `Avec un RFR de ${fmtEur(st.tax.rfr)} (inférieur au plafond estimé de ${fmtEur(a.lepThreshold)} pour ${st.tax.parts} parts), vous pouvez ouvrir un LEP rémunéré à 2,50 % net (plafond 10 000 € par adulte éligible).`,
+          action: 'Transférer 10 000 € de votre Livret A (1,70 %) vers un LEP (2,50 %).'
+        });
+      }
+
+      // 13. Donation / Transmission aux enfants
+      const nbChildren = (st.family.children || []).length;
+      if (nbChildren > 0 && a.totalNet > 350000 && (st.family.age1 >= 50 || (st.family.age2 && st.family.age2 >= 50))) {
+        const parentsCount = a.isCouple ? 2 : 1;
+        const abattementTotal = nbChildren * parentsCount * 100000;
+        list.push({
+          id: 'ins_donation',
+          priority: 'low',
+          category: 'Transmission',
+          title: `Abattement de donation renouvelable : ${fmtEur(abattementTotal)} disponibles`,
+          impact: 'Renouvelable tous les 15 ans',
+          summary: `Chaque parent peut donner 100 000 € par enfant tous les 15 ans sans droits (+ 31 865 € de don familial de sommes d'argent si donateur < 80 ans et enfant majeur).`,
+          action: 'Anticiper une donation de nue-propriété ou un présent d\'usage / don manuel avant 61 ans (où la nue-propriété ne vaut encore que 50 % selon l\'art. 669 CGI).'
+        });
+      }
+
+      // Tri par priorité
+      const rank = { high: 0, medium: 1, low: 2 };
+      list.sort((x, y) => rank[x.priority] - rank[y.priority]);
+      return list;
+    }
+
+    // =========================================================================
+    // 7. PARSEUR LANGAGE NATUREL (SITUATION FAMILIALE, FICHE D'IMPÔT, BIENS)
+    // =========================================================================
+    function parseEuroAmount(str) {
+      if (!str) return null;
+      const cleaned = str.toLowerCase().replace(/\s+/g, '').replace(/,/g, '.');
+      const m = cleaned.match(/(\d+(?:\.\d+)?)(k)?/);
+      if (!m) return null;
+      let val = parseFloat(m[1]);
+      if (m[2] === 'k') val *= 1000;
+      return Math.round(val);
+    }
+
+    function parseFreeDescription(text) {
+      const updates = { family: {}, tax: {}, newAssets: [], summaryLines: [] };
+      const raw = String(text || '');
+      const norm = normalizeText(raw);
+
+      // Situation familiale
+      if (/\bmarie[es]?\b/.test(norm)) { updates.family.status = 'marie'; updates.summaryLines.push('Statut : Marié(e)'); }
+      else if (/\bpacse[es]?\b|\bpacs\b/.test(norm)) { updates.family.status = 'pacse'; updates.summaryLines.push('Statut : Pacsé(e)'); }
+      else if (/\bconcubinage\b|\bunion libre\b/.test(norm)) { updates.family.status = 'concubinage'; updates.summaryLines.push('Statut : Concubinage'); }
+      else if (/\bcelibataire\b/.test(norm)) { updates.family.status = 'celibataire'; updates.summaryLines.push('Statut : Célibataire'); }
+      else if (/\bdivorce[es]?\b/.test(norm)) { updates.family.status = 'divorce'; updates.summaryLines.push('Statut : Divorcé(e)'); }
+      else if (/\bveuf\b|\bveuve\b/.test(norm)) { updates.family.status = 'veuf'; updates.summaryLines.push('Statut : Veuf/Veuve'); }
+
+      if (/separation de biens/.test(norm)) { updates.family.regime = 'separation_biens'; updates.summaryLines.push('Régime : Séparation de biens'); }
+      else if (/communaute universelle/.test(norm)) { updates.family.regime = 'communaute_universelle'; updates.summaryLines.push('Régime : Communauté universelle'); }
+      else if (/communaute reduite|acquets/.test(norm)) { updates.family.regime = 'communaute_reduite'; updates.summaryLines.push('Régime : Communauté réduite aux acquêts'); }
+
+      // Âges (ex: "48 et 46 ans" ou "j'ai 52 ans")
+      const agePair = norm.match(/(\d{2})\s*(?:ans)?\s*et\s*(\d{2})\s*ans/);
+      if (agePair) {
+        updates.family.age1 = Number(agePair[1]);
+        updates.family.age2 = Number(agePair[2]);
+        updates.summaryLines.push(`Âges : ${agePair[1]} et ${agePair[2]} ans`);
+      } else {
+        const singleAge = norm.match(/(?:j'ai|age[e]? de|age)\s*(\d{2})\s*ans/);
+        if (singleAge) {
+          updates.family.age1 = Number(singleAge[1]);
+          updates.summaryLines.push(`Âge : ${singleAge[1]} ans`);
+        }
+      }
+
+      // Enfants
+      const kidsMatch = norm.match(/(\d)\s*enfants?/);
+      if (kidsMatch) {
+        const count = Math.min(8, Number(kidsMatch[1]));
+        updates.family.children = Array.from({ length: count }, (_, i) => ({
+          id: uid('c'), name: `Enfant ${i + 1}`, age: 12 + i * 3, fiscallyDependent: true
+        }));
+        updates.summaryLines.push(`Enfants : ${count}`);
+      } else if (/sans enfant|aucun enfant/.test(norm)) {
+        updates.family.children = [];
+        updates.summaryLines.push('Enfants : 0');
+      }
+
+      // Fiche d'impôt : RFR, revenu imposable, parts, impôt, plafond PER
+      const rfrMatch = norm.match(/(?:rfr|revenu fiscal de reference)\s*(?:de|:|=)?\s*(\d[\d\s.,]*k?)\s*€?/);
+      if (rfrMatch) {
+        const v = parseEuroAmount(rfrMatch[1]);
+        if (v) { updates.tax.rfr = v; updates.summaryLines.push(`RFR : ${fmtEur(v)}`); }
+      }
+      const rniMatch = norm.match(/(?:revenu(?:s)?\s*(?:net[s]?\s*)?imposable[s]?|revenu[s]?\s*annuel[s]?)\s*(?:de|:|=)?\s*(\d[\d\s.,]*k?)\s*€?/);
+      if (rniMatch) {
+        const v = parseEuroAmount(rniMatch[1]);
+        if (v) { updates.tax.netTaxableIncome = v; updates.summaryLines.push(`Revenu imposable : ${fmtEur(v)}`); }
+      }
+      const partsMatch = norm.match(/(\d+(?:[.,]5)?)\s*parts?\s*(?:fiscales?)?/);
+      if (partsMatch) {
+        const p = parseFloat(partsMatch[1].replace(',', '.'));
+        if (p >= 1 && p <= 10) { updates.tax.parts = p; updates.summaryLines.push(`Parts fiscales : ${p}`); }
+      }
+      const perMatch = norm.match(/plafond\s*per\s*(?:de|:|=)?\s*(\d[\d\s.,]*k?)\s*€?/);
+      if (perMatch) {
+        const v = parseEuroAmount(perMatch[1]);
+        if (v) { updates.tax.perPlafond = v; updates.summaryLines.push(`Plafond PER : ${fmtEur(v)}`); }
+      }
+      const impotMatch = norm.match(/(?:impot(?:s)?\s*(?:sur le revenu|net|paye)?)\s*(?:de|:|=)?\s*(\d[\d\s.,]*k?)\s*€?/);
+      if (impotMatch) {
+        const v = parseEuroAmount(impotMatch[1]);
+        if (v) { updates.tax.taxPaid = v; updates.summaryLines.push(`Impôt payé : ${fmtEur(v)}`); }
+      }
+
+      // Extraction des biens par mots-clés + montant associé
+      const patterns = [
+        {
+          re: /(?:livret\s*a|ldds|lep|livrets?)\s*(?:de|:|a|=|d'un montant de)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m, full) => {
+            const sub = /lep/.test(full) ? 'LEP' : /ldds/.test(full) ? 'LDDS' : 'Livret A';
+            const preset = LIVRET_PRESETS[sub];
+            return {
+              id: uid('a'), category: 'mobilier', type: 'livret', name: sub,
+              owner: 'commun', subType: sub, balance: m, rate: preset.rate, taxFree: preset.taxFree, notes: 'Ajouté via saisie libre.'
+            };
+          }
+        },
+        {
+          re: /assurance[\s-]*vie\s*(?:de|:|a|=|d'un montant de)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'mobilier', type: 'assurance_vie', name: 'Assurance-Vie',
+            owner: 'commun', insurer: 'Assureur', balance: m, totalPremiums: Math.round(m * 0.85),
+            openYear: 2018, premiumsBefore70: Math.round(m * 0.85), premiumsAfter70: 0,
+            euroShare: 65, euroRate: 2.8, ucRate: 5.5, fees: 0.75, beneficiaryClause: 'standard', notes: 'Ajouté via saisie libre.'
+          })
+        },
+        {
+          re: /(?:compte\s*a\s*terme|cat)\s*(?:de|:|a|=)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'mobilier', type: 'cat', name: 'Compte à Terme',
+            owner: 'commun', bank: 'Banque', balance: m, rate: 2.8, maturityDate: '2027-06', taxMode: 'pfu', notes: 'Ajouté via saisie libre.'
+          })
+        },
+        {
+          re: /\bpel\b\s*(?:de|:|a|=)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'mobilier', type: 'pel', name: 'PEL',
+            owner: 'commun', balance: m, openYear: 2016, rate: 2.0, monthlyDeposit: 0, notes: 'Ajouté via saisie libre (vérifiez la date d\'ouverture).'
+          })
+        },
+        {
+          re: /\bcel\b\s*(?:de|:|a|=)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'mobilier', type: 'cel', name: 'CEL',
+            owner: 'commun', balance: m, openYear: 2019, rate: 1.25, notes: 'Ajouté via saisie libre.'
+          })
+        },
+        {
+          re: /\b(?:peg|pee)\b\s*(?:de|:|a|=)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'mobilier', type: 'peg', name: 'PEG / PEE',
+            owner: 'declarant1', company: 'Employeur', balance: m, availableBalance: Math.round(m * 0.4),
+            annualMatching: 1500, allocation: 'equilibre', expectedRate: 4.5, notes: 'Ajouté via saisie libre.'
+          })
+        },
+        {
+          re: /(?:appartement\s*(?:en\s*)?(?:loi\s*|dispositif\s*)?jean\s*brun|jean\s*brun)\s*(?:de|achete|:|a|=)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'immobilier', type: 'jeanbrun', name: 'Appartement Jeanbrun',
+            owner: 'commun', propertyKind: 'neuf', rentTier: 'intermediaire',
+            purchasePrice: m, marketValue: m, startYear: 2026,
+            monthlyRent: Math.round((m * 0.038) / 12), annualCharges: 1600, annualLoanInterest: Math.round(m * 0.028),
+            debtRemaining: Math.round(m * 0.85), loanRate: 3.3, monthlyPayment: Math.round(m * 0.0049), loanEndYear: 2046, dpe: 'A',
+            notes: 'Ajouté via saisie libre (ajustez loyer et crédit).'
+          })
+        },
+        {
+          re: /(?:maison\s*en\s*nue?[\s-]*propriete|nue?[\s-]*propriete)\s*(?:de|valeur|:|a|=)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'immobilier', type: 'nue_propriete', name: 'Maison en Nue-Propriété',
+            owner: 'declarant1', fullOwnershipValue: m, usufructType: 'viager',
+            usufructuaryAge: 75, remainingYears: 12, origin: 'donation_parents', ifiExempt: true,
+            notes: 'Ajouté via saisie libre (vérifiez l\'âge de l\'usufruitier).'
+          })
+        },
+        {
+          re: /(?:maison|residence principale)\s*(?!en\s*nue?[\s-]*propriete)(?:de|valeur|estimee|:|a|=)?\s*(\d[\d\s.,]*k?)\s*€?/g,
+          build: (m) => ({
+            id: uid('a'), category: 'immobilier', type: 'maison', name: 'Maison (Résidence Principale)',
+            owner: 'commun', usage: 'rp', marketValue: m, debtRemaining: 0,
+            loanRate: 2.0, monthlyPayment: 0, loanEndYear: 2035, propertyTax: 1800, monthlyRent: 0, dpe: 'C',
+            notes: 'Ajouté via saisie libre (complétez le crédit éventuel).'
+          })
+        }
+      ];
+
+      for (const p of patterns) {
+        let match;
+        while ((match = p.re.exec(norm)) !== null) {
+          const val = parseEuroAmount(match[1]);
+          if (val && val > 0) {
+            const built = p.build(val, match[0]);
+            updates.newAssets.push(built);
+            updates.summaryLines.push(`Bien détecté : ${built.name} (${fmtEur(val)})`);
+          }
+        }
+      }
+
+      if (updates.tax.rfr && !updates.tax.netTaxableIncome) {
+        updates.tax.netTaxableIncome = Math.round(updates.tax.rfr * 0.94);
+      }
+
+      return updates;
+    }
+
+    function applyParsedUpdates(updates, replaceMode = false) {
+      if (replaceMode) {
+        state = createEmptyState();
+      }
+      state.isDemo = false;
+      Object.assign(state.family, updates.family);
+      if (updates.family.children) {
+        state.tax.parts = computeSuggestedParts(state.family);
+      }
+      Object.assign(state.tax, updates.tax);
+      if (updates.newAssets && updates.newAssets.length > 0) {
+        state.assets.push(...updates.newAssets);
+      }
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 8. MOTEUR CONVERSATIONNEL DU CONSEILLER PATRIMONIAL
+    // =========================================================================
+    function generateAdvisorReply(userMsg) {
+      const a = computeAnalytics(state);
+      const norm = normalizeText(userMsg);
+      const tmiPct = Math.round(a.tmi * 100);
+
+      // 1. Détecter si l'utilisateur ajoute/décrit des données concrètes dans le chat
+      const parsed = parseFreeDescription(userMsg);
+      const hasDataUpdates = Object.keys(parsed.family).length > 0 || Object.keys(parsed.tax).length > 0 || parsed.newAssets.length > 0;
+      const isAskingToAdd = /(ajoute|rajoute|j'ai|nous avons|je possede|je suis|nous sommes|mon rfr|mon revenu|met[s]? a jour)/.test(norm);
+
+      if (hasDataUpdates && isAskingToAdd) {
+        const actionId = uid('act');
+        pendingChatActions[actionId] = parsed;
+        return {
+          text: `<p>J'ai bien identifié les informations suivantes dans votre message :</p>
+            <ul>${parsed.summaryLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+            <p>Souhaitez-vous les intégrer directement dans votre dossier patrimonial ?</p>`,
+          action: { id: actionId, label: 'Appliquer à mon patrimoine' }
+        };
+      }
+
+      // 2. Dispositif Jeanbrun
+      if (/jean\s*brun|locatif|amortissement|deficit foncier/.test(norm)) {
+        const jbs = state.assets.filter(x => x.type === 'jeanbrun');
+        if (jbs.length === 0) {
+          return {
+            text: `<p>Vous n'avez pas encore saisi d'appartement en <strong>dispositif Jeanbrun</strong> (Relance Logement 2026-2028).</p>
+              <p><strong>Rappel du fonctionnement :</strong></p>
+              <ul>
+                <li>Amortissement fiscal de <strong>80 % du prix d'achat</strong> (hors part foncière de 20 %).</li>
+                <li>Taux dans le neuf : <strong>3,5 %</strong> (intermédiaire, plaf. 8 000 €/an), <strong>4,5 %</strong> (social, plaf. 10 000 €/an) ou <strong>5,5 %</strong> (très social, plaf. 12 000 €/an).</li>
+                <li>Engagement de location nue en résidence principale pendant <strong>9 ans</strong> minimum.</li>
+                <li>Le déficit foncier créé (hors intérêts) s'impute sur votre revenu global jusqu'à <strong>10 700 €/an</strong> — très puissant avec une TMI à ${tmiPct} %.</li>
+              </ul>
+              <p>Ajoutez votre bien dans l'onglet <em>Biens Mobiliers &amp; Immobiliers</em> pour obtenir la simulation complète.</p>`
+          };
+        }
+        const details = jbs.map(j => {
+          const m = computeJeanbrunMetrics(j, a.tmi);
+          return `<li><strong>${esc(j.name)}</strong> (${esc(m.rule.label)}) :<br>
+            Base amortissable <strong>${fmtEur(m.baseAmortissable)}</strong> → amortissement retenu <strong>${fmtEur(m.annualAmort)}/an</strong>.<br>
+            Loyers ${fmtEur(m.annualRent)}/an · Résultat foncier estimé : <strong>${fmtEur(m.netFoncier)}/an</strong>.<br>
+            Déficit imputable revenu global : <strong>${fmtEur(m.deficitImputableGlobal)}/an</strong> · Économie d'impôt estimée à votre TMI (${tmiPct} %) : <strong>${fmtEur(m.annualTaxSaving)}/an</strong>.<br>
+            Effort d'épargne net mensuel : <strong>${fmtEur(Math.max(0, m.monthlyEffort))}/mois</strong> · Fin d'engagement : <strong>${m.endYear}</strong>.</li>`;
+        }).join('');
+        return {
+          text: `<p><strong>Analyse de votre investissement Jeanbrun :</strong></p>
+            <ul>${details}</ul>
+            <p><strong>Pistes d'optimisation :</strong></p>
+            <ul>
+              <li>Si vous avez d'autres revenus fonciers positifs, le déficit Jeanbrun les efface d'abord (économie TMI ${tmiPct} % + PS 17,2 % = <strong>${tmiPct + 17.2} %</strong> !).</li>
+              <li>Vérifiez que l'amortissement ne bute pas inutilement sur le plafond (8 000 / 10 000 / 12 000 €) et contrôlez les plafonds de loyer et de ressources du locataire à chaque renouvellement de bail.</li>
+              <li>Anticipez l'après-9 ans (${jbs[0].startYear + 9}) : passage en loyer de marché, conservation ou arbitrage.</li>
+            </ul>`
+        };
+      }
+
+      // 3. Nue-propriété & Démembrement
+      if (/nue[\s-]*propriete|demembrement|usufruit|669/.test(norm)) {
+        const nps = state.assets.filter(x => x.type === 'nue_propriete');
+        if (nps.length === 0) {
+          return {
+            text: `<p>Aucun bien en <strong>nue-propriété</strong> n'est enregistré actuellement. Ce mécanisme (art. 669 CGI) permet d'acquérir ou recevoir un bien avec une décote liée à l'âge de l'usufruitier, <strong>hors assiette IFI</strong>, et de récupérer la pleine propriété sans droits de succession à l'extinction de l'usufruit.</p>`
+          };
+        }
+        const items = nps.map(npAsset => {
+          const m = computeNueProprieteMetrics(npAsset);
+          return `<li><strong>${esc(npAsset.name)}</strong> : pleine propriété ${fmtEur(m.fullVal)} → valeur fiscale nue-propriété <strong>${fmtEur(m.fiscalNpValue)}</strong> (${Math.round(m.npPct * 100)} %).<br>
+            Plus-value mécanique à la réunion d'usufruit (art. 1133 CGI, sans droits) : <strong>+${fmtEur(m.latentReunionGain)}</strong>.<br>
+            Statut IFI : <strong>${npAsset.ifiExempt ? 'Exclu de votre assiette IFI (démembrement conventionnel/donation)' : 'Intégré à l\'IFI'}</strong>.</li>`;
+        }).join('');
+        return {
+          text: `<p><strong>Analyse de votre patrimoine en nue-propriété :</strong></p>
+            <ul>${items}</ul>
+            <p><strong>Points de vigilance &amp; leviers :</strong></p>
+            <ul>
+              <li><strong>Gros travaux (art. 606 Code civil)</strong> : toiture, gros murs et charpente incombent au nu-propriétaire (sauf convention contraire). Gardez une poche de liquidité dédiée.</li>
+              <li><strong>Fiscalité de revente ultérieure</strong> : en cas de vente après réunion de l'usufruit, le prix d'acquisition retenu pour la plus-value dépend de l'origine (donation vs achat) — la valeur de la pleine propriété au jour de la donation est souvent favorable.</li>
+              <li><strong>Transmission descendante</strong> : à votre tour, vous pourrez démembrer un bien au profit de vos enfants avant vos 61 ans (où la nue-propriété ne représente que 50 %).</li>
+            </ul>`
+        };
+      }
+
+      // 4. Impôts, TMI, Fiche d'impôt, PER, IFI
+      if (/impot|fiscal|tmi|ifi|per\b|fiche|declaration|defiscal/.test(norm)) {
+        const perCap = Number(state.tax.perPlafond) || 0;
+        const perSim = Math.min(perCap || 6000, 6000);
+        const perSaving = Math.round(perSim * a.tmi);
+        return {
+          text: `<p><strong>Diagnostic fiscal 2026 (barème sur revenus 2025) :</strong></p>
+            <ul>
+              <li>Revenu net imposable : <strong>${fmtEur(state.tax.netTaxableIncome)}</strong> pour <strong>${state.tax.parts} parts</strong> → TMI : <strong>${tmiPct} %</strong> · Impôt estimé : <strong>${fmtEur(a.taxCalc.estimatedTax)}</strong> (taux moyen ${fmtPct(a.taxCalc.avgRate)}).</li>
+              <li>Assiette IFI nette taxable : <strong>${fmtEur(a.ifiNetBase)}</strong> → ${a.ifiTax > 0 ? `<strong>IFI estimé à ${fmtEur(a.ifiTax)}/an</strong>` : '<strong>Non assujetti à l\'IFI</strong> (seuil 1 300 000 €)'}.</li>
+              ${a.totalJeanbrunTaxSaving > 0 ? `<li>Économie fiscale annuelle Jeanbrun estimée : <strong>-${fmtEur(a.totalJeanbrunTaxSaving)}/an</strong>.</li>` : ''}
+            </ul>
+            <p><strong>Vos 3 leviers fiscaux prioritaires :</strong></p>
+            <ul>
+              ${a.tmi >= 0.30
+                ? `<li><strong>PER individuel</strong> : vous disposez de ${fmtEur(perCap)} de plafond sur votre avis d'imposition. Un versement de ${fmtEur(perSim)} réduirait votre IR de <strong>${fmtEur(perSaving)}</strong> dès cette année (utile si votre TMI baisse à la retraite).</li>`
+                : `<li><strong>Option Barème (case 2OP)</strong> : avec une TMI de ${tmiPct} %, l'imposition au barème progressif des intérêts (CAT, PEL > 12 ans) est plus avantageuse que le PFU 30 % !</li>`}
+              <li><strong>Enveloppes capitalisantes</strong> : basculer les liquidités fiscalisées (CAT, CEL, PEL imposable) vers l'Assurance-Vie (> 8 ans) ou le PEA pour stopper le frottement annuel de 30 %.</li>
+              <li><strong>Plafond des niches fiscales (10 000 €)</strong> : l'amortissement Jeanbrun et les versements PER fonctionnent par <em>déduction du revenu</em> et <strong>n'entament pas</strong> le plafond des niches fiscales de 10 000 €.</li>
+            </ul>`
+        };
+      }
+
+      // 5. Livrets, PEL, CEL, CAT (Épargne bancaire & trésorerie)
+      if (/livret|pel\b|cel\b|cat\b|compte a terme|tresorerie|liquidite/.test(norm)) {
+        const liqAssets = state.assets.filter(x => ['livret', 'pel', 'cel', 'cat'].includes(x.type));
+        const total = liqAssets.reduce((s, x) => s + (Number(x.balance) || 0), 0);
+        const rows = liqAssets.map(x => {
+          const m = computeAssetValueAndYield(x, a.tmi);
+          return `<li><strong>${esc(x.name)}</strong> : ${fmtEur(m.grossValue)} → <strong>${fmtPct(m.annualNetYieldPct)} net</strong> (${fmtEur(m.annualNetIncome)}/an).</li>`;
+        }).join('');
+        return {
+          text: `<p><strong>Revue de votre épargne bancaire et liquidités (${fmtEur(total)}) :</strong></p>
+            <ul>${rows || '<li>Aucun livret, CAT, PEL ou CEL saisi.</li>'}</ul>
+            <p><strong>Recommandations concrètes :</strong></p>
+            <ul>
+              <li><strong>Matelas de sécurité</strong> : conservez l'équivalent de 3 à 6 mois de dépenses sur Livret A / LDDS (1,70 % net, ${a.lepEligible ? 'et prioritairement LEP à 2,50 % net auquel vous êtes éligible !' : 'totalement défiscalisé'}).</li>
+              <li><strong>PEL</strong> : un PEL ouvert avant 2018 qui dépasse 12 ans perd son exonération d'IR (et sera clos automatiquement à 15 ans s'il a été ouvert après mars 2011). Un PEL ouvert depuis 2018 à ≤ 2 % brut ne rapporte que ≤ 1,40 % net après PFU.</li>
+              <li><strong>CEL &amp; CAT</strong> : le CEL (0,88 % net après PFU) ne vaut que pour ses droits à prêt. À l'échéance du CAT, réarbitrez la part dont vous n'avez pas besoin sous 3 ans vers une Assurance-Vie ou un PEA.</li>
+            </ul>`
+        };
+      }
+
+      // 6. PEG / PEE (Épargne salariale)
+      if (/peg\b|pee\b|salariale|abondement|fcpe/.test(norm)) {
+        const pegs = state.assets.filter(x => x.type === 'peg');
+        if (pegs.length === 0) {
+          return { text: '<p>Vous n\'avez pas encore saisi de PEG/PEE. Pensez à l\'ajouter dans l\'onglet <em>Biens</em> en indiquant la part déjà disponible (> 5 ans) et l\'abondement annuel de votre employeur.</p>' };
+        }
+        const tot = pegs.reduce((s, x) => s + (Number(x.balance) || 0), 0);
+        const avail = pegs.reduce((s, x) => s + (Number(x.availableBalance) || 0), 0);
+        const match = pegs.reduce((s, x) => s + (Number(x.annualMatching) || 0), 0);
+        return {
+          text: `<p><strong>Stratégie sur votre PEG / PEE (${fmtEur(tot)}) :</strong></p>
+            <ul>
+              <li>Part déjà <strong>disponible sans impôt sur le revenu</strong> (PS 17,2 % sur gains uniquement) : <strong>${fmtEur(avail)}</strong>.</li>
+              <li>Abondement employeur annuel : <strong>${fmtEur(match)}/an</strong> (rendement immédiat imbattable : toujours maximiser ce plafond !).</li>
+            </ul>
+            <p><strong>Piste d'amélioration :</strong></p>
+            <ul>
+              <li>Débloquez progressivement les <strong>${fmtEur(avail)} disponibles</strong>, surtout s'ils sont investis en actions de votre entreprise (double risque emploi + patrimoine) ou en fonds monétaires chargés en frais.</li>
+              <li>Réinvestissez ce capital sur un <strong>PEA</strong> (ETF diversifié monde, 0,2 % de frais) ou votre <strong>Assurance-Vie</strong>, tout en continuant de verser chaque année de quoi capter 100 % de l'abondement employeur.</li>
+            </ul>`
+        };
+      }
+
+      // 7. Assurance-Vie
+      if (/assurance[\s-]*vie|fonds? euro|unite[s]? de compte|beneficiaire|rachat/.test(norm)) {
+        const avs = state.assets.filter(x => x.type === 'assurance_vie');
+        if (avs.length === 0) {
+          return { text: '<p>Vous n\'avez pas encore déclaré d\'Assurance-Vie. Même avec un petit montant, ouvrir un contrat en ligne à frais réduits (≤ 0,6 %/an sur UC) permet de prendre date pour le délai fiscal des 8 ans.</p>' };
+        }
+        const abattement = a.isCouple ? '9 200 €' : '4 600 €';
+        const rows = avs.map(av => {
+          const age = CURRENT_YEAR - (Number(av.openYear) || CURRENT_YEAR);
+          const pv = Math.max(0, (Number(av.balance) || 0) - (Number(av.totalPremiums) || 0));
+          return `<li><strong>${esc(av.name)}</strong> : ${fmtEur(av.balance)} · Ouverte en ${av.openYear} (<strong>${age} ans</strong> ${age >= 8 ? '✓ mature > 8 ans' : `— mature en ${Number(av.openYear) + 8}`}) · ${av.euroShare} % Fonds € / ${100 - av.euroShare} % UC · Plus-value latente : ${fmtEur(pv)}.</li>`;
+        }).join('');
+        return {
+          text: `<p><strong>Audit de votre Assurance-Vie :</strong></p>
+            <ul>${rows}</ul>
+            <p><strong>Pistes d'optimisation :</strong></p>
+            <ul>
+              <li><strong>Purge annuelle des plus-values</strong> : après 8 ans, profitez de l'abattement de <strong>${abattement}/an</strong> sur les gains rachetés pour sécuriser ou rééquilibrer sans IR.</li>
+              <li><strong>Allocation Fonds € / UC</strong> : pour un profil <em>${esc(state.family.riskProfile)}</em>, une poche UC diversifiée (ETF actions/obligations) entre 35 % et 55 % améliore nettement le rendement long terme par rapport à un contrat trop lourd en fonds euros.</li>
+              <li><strong>Transmission</strong> : versez avant 70 ans pour exploiter l'abattement de <strong>152 500 € par bénéficiaire</strong> (art. 990 I CGI) et vérifiez la rédaction précise de la clause bénéficiaire.</li>
+            </ul>`
+        };
+      }
+
+      // 8. Transmission, Succession, Famille, Enfants
+      if (/succession|transmission|donation|herit|enfant|conjoint|testament|proteg/.test(norm)) {
+        const nbKids = (state.family.children || []).length;
+        const parents = a.isCouple ? 2 : 1;
+        const abattement = nbKids * parents * 100000;
+        const avAllowance = (nbKids || 1) * 152500 * parents;
+        return {
+          text: `<p><strong>Bilan Transmission &amp; Protection familiale :</strong></p>
+            <ul>
+              <li>Situation : <strong>${esc(MARITAL_LABELS[state.family.status] || state.family.status)}</strong> (${esc(REGIME_LABELS[state.family.regime] || '')}) · ${nbKids} enfant(s).</li>
+              <li>Patrimoine net actuel : <strong>${fmtEur(a.totalNet)}</strong>.</li>
+              ${nbKids > 0 ? `<li>Abattements donation en ligne directe (tous les 15 ans) : <strong>${fmtEur(abattement)}</strong> (+ 31 865 € par parent/enfant majeur via don familial art. 790 G).</li>` : ''}
+              <li>Enveloppe hors succession Assurance-Vie (versements &lt; 70 ans) : jusqu'à <strong>${fmtEur(avAllowance)}</strong> d'abattement cumulé.</li>
+            </ul>
+            <p><strong>Actions recommandées :</strong></p>
+            <ul>
+              ${(state.family.status === 'pacse' || state.family.status === 'concubinage') && !state.family.hasTestament
+                ? '<li><strong>URGENT</strong> : rédiger un testament (le partenaire pacsé ou concubin n\'hérite pas automatiquement).</li>'
+                : '<li>Vérifier l\'adéquation de votre régime matrimonial et de la donation au dernier vivant selon l\'évolution du patrimoine.</li>'}
+              <li>Envisager le <strong>démembrement</strong> (donation de nue-propriété) avant 61 ans pour transmettre avec une décote fiscale de 50 % tout en conservant l'usage ou les loyers.</li>
+              <li>Auditer les clauses bénéficiaires de vos contrats d'assurance-vie (clause standard vs clause démembrée).</li>
+            </ul>`
+        };
+      }
+
+      // 9. Projection / Retraite / Scénario "Et si"
+      if (/retraite|projection|10 ans|20 ans|avenir|objectif|placer|investir/.test(norm)) {
+        const annualYield = Math.max(0.025, a.avgFinancialNetYield / 100);
+        const monthly = Number(state.family.monthlySavings) || 0;
+        let proj10 = a.totalNet;
+        for (let y = 0; y < 10; y++) {
+          proj10 = proj10 * (1 + 0.028) + monthly * 12;
+        }
+        return {
+          text: `<p><strong>Projection &amp; préparation de la retraite :</strong></p>
+            <ul>
+              <li>Patrimoine net actuel : <strong>${fmtEur(a.totalNet)}</strong> · Effort d'épargne mensuel déclaré : <strong>${fmtEur(monthly)}/mois</strong>.</li>
+              <li>Rendement net moyen actuel de votre épargne financière : <strong>${fmtPct(a.avgFinancialNetYield)}</strong> (environ ${fmtEur(a.totalFinancialNetIncome)}/an).</li>
+              <li>En maintenant votre épargne et en optimisant votre rendement financier vers 3,8 %–4,5 % net, votre patrimoine net pourrait atteindre environ <strong>${fmtEur(proj10)} dans 10 ans</strong> (hors amortissement supplémentaire de vos crédits immobiliers !).</li>
+            </ul>
+            <p><strong>Feuille de route retraite :</strong></p>
+            <ul>
+              <li>Combinez <strong>PER</strong> (si TMI ≥ 30 %) pour la déduction immédiate et <strong>PEA / Assurance-Vie</strong> pour la souplesse de retrait à taux doux.</li>
+              <li>Vos biens immobiliers (maison principale payée + revenus locatifs Jeanbrun après 9 ans + réunion de la nue-propriété) formeront un socle de revenus complémentaires et de baisse de charges.</li>
+            </ul>`
+        };
+      }
+
+      // 10. Plan d'action complet / Bilan global (réponse par défaut enrichie)
+      const topInsights = a.insights.slice(0, 4);
+      return {
+        text: `<p><strong>Synthèse &amp; Plan d'action prioritaire pour votre patrimoine :</strong></p>
+          <p>Votre patrimoine net s'élève à <strong>${fmtEur(a.totalNet)}</strong> (${fmtEur(a.totalGross)} brut, ${fmtEur(a.totalDebt)} de dettes), réparti à <strong>${Math.round(a.immoShare)} % immobilier</strong> et <strong>${Math.round(a.mobilierShare)} % mobilier/financier</strong>. Score patrimonial global : <strong>${a.scores.global}/100</strong>.</p>
+          ${topInsights.length > 0
+            ? `<p><strong>Les ${topInsights.length} pistes d'amélioration les plus rentables :</strong></p>
+               <ul>${topInsights.map(i => `<li><strong>${esc(i.title)}</strong> (${esc(i.impact)}) — ${esc(i.action)}</li>`).join('')}</ul>`
+            : '<p>Ajoutez vos biens mobiliers et immobiliers ainsi que votre fiche d\'impôt pour débloquer des recommandations chiffrées sur mesure.</p>'}
+          <p>Vous pouvez me poser une question précise sur votre <strong>appartement Jeanbrun</strong>, votre <strong>nue-propriété</strong>, vos <strong>impôts/PER</strong>, votre <strong>PEL/CAT/livrets</strong>, votre <strong>PEG</strong>, votre <strong>Assurance-Vie</strong> ou la <strong>transmission</strong> — ou m'indiquer un nouveau bien à ajouter directement ici.</p>`
+      };
+    }
+
+    const pendingChatActions = {};
+
+    // =========================================================================
+    // 9. GRAPHIQUES SVG RÉACTIFS (DONUT + PROJECTION 10 ANS)
+    // =========================================================================
+    function buildAllocationDonutSVG(buckets, totalGross) {
+      const series = [
+        { key: 'immo_usage', label: 'Maison (usage)', value: buckets.immo_usage, color: 'var(--chart-1)' },
+        { key: 'immo_locatif', label: 'Locatif & Jeanbrun', value: buckets.immo_locatif, color: 'var(--chart-2)' },
+        { key: 'nue_propriete', label: 'Nue-Propriété (669)', value: buckets.nue_propriete, color: 'var(--chart-3)' },
+        { key: 'assurance_vie', label: 'Assurance-Vie', value: buckets.assurance_vie, color: 'var(--chart-4)' },
+        { key: 'liquidites', label: 'Livrets, CAT, PEL, CEL', value: buckets.liquidites, color: 'var(--chart-5)' },
+        { key: 'epargne_salariale', label: 'PEG & Autres fin.', value: (buckets.epargne_salariale || 0) + (buckets.autres_financiers || 0), color: 'var(--chart-6)' }
+      ].filter(s => s.value > 0);
+
+      if (totalGross <= 0 || series.length === 0) {
+        return `<div class="text-xs text-[var(--muted-foreground)] py-10 text-center">Ajoutez des actifs pour afficher la répartition.</div>`;
+      }
+
+      const r = 68;
+      const cx = 86;
+      const cy = 86;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segments = series.map(s => {
+        const frac = s.value / totalGross;
+        const dash = frac * circ;
+        const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      const legend = series.map(s => {
+        const pct = ((s.value / totalGross) * 100).toFixed(1);
+        return `<div class="flex items-center justify-between gap-2 text-xs py-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${s.color};"></span>
+            <span class="truncate text-[var(--foreground)]">${esc(s.label)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 tabular-nums">
+            <span class="font-medium">${fmtEur(s.value)}</span>
+            <span class="text-[var(--muted-foreground)] w-11 text-right">${pct}%</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      return `<div class="flex flex-col sm:flex-row items-center gap-5">
+        <svg viewBox="0 0 172 172" class="w-40 h-40 shrink-0" role="img" aria-label="Répartition du patrimoine brut">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="color-mix(in srgb, var(--foreground) 8%, transparent)" stroke-width="22" />
+          ${segments}
+          <text x="${cx}" y="${cy - 5}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Brut total</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="600">${esc(fmtEur(totalGross))}</text>
+        </svg>
+        <div class="flex-1 w-full min-w-0 divide-y divide-[var(--border)]">${legend}</div>
+      </div>`;
+    }
+
+    function buildProjectionChartSVG(a, years, extraMonthly) {
+      const baseMonthly = (Number(state.family.monthlySavings) || 0) + extraMonthly;
+      const currentYield = Math.max(0.018, (a.avgFinancialNetYield || 2.2) / 100);
+      const optimizedYield = Math.min(0.055, currentYield + 0.016);
+      const immoGrowth = 0.015;
+      const annualDebtRepay = a.totalMonthlyDebt * 12 * 0.68;
+
+      const ptsCurrent = [];
+      const ptsOptimized = [];
+      let finCur = a.totalFinancialCapital;
+      let finOpt = a.totalFinancialCapital;
+      let immo = a.totalImmobilierGross;
+      let debt = a.totalDebt;
+
+      for (let y = 0; y <= years; y++) {
+        ptsCurrent.push({ year: CURRENT_YEAR + y, val: Math.round(immo + finCur - debt) });
+        ptsOptimized.push({ year: CURRENT_YEAR + y, val: Math.round(immo + finOpt - debt) });
+        finCur = finCur * (1 + currentYield) + baseMonthly * 12;
+        finOpt = finOpt * (1 + optimizedYield) + baseMonthly * 12 + a.totalJeanbrunTaxSaving * 0.5;
+        immo = immo * (1 + immoGrowth);
+        debt = Math.max(0, debt - annualDebtRepay);
+      }
+
+      const maxVal = Math.max(...ptsOptimized.map(p => p.val), 100000) * 1.08;
+      const minVal = Math.min(0, ...ptsCurrent.map(p => p.val));
+      const range = Math.max(1, maxVal - minVal);
+
+      const W = 560, H = 200, padL = 62, padR = 16, padT = 16, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const toX = i => padL + (i / Math.max(1, years)) * plotW;
+      const toY = v => padT + plotH - ((v - minVal) / range) * plotH;
+
+      const linePath = pts => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.val).toFixed(1)}`).join(' ');
+      const areaPath = pts => `${linePath(pts)} L${toX(pts.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${padL},${(padT + plotH).toFixed(1)} Z`;
+
+      const yTicks = [0, 0.5, 1].map(f => {
+        const val = minVal + f * range;
+        const y = toY(val);
+        const label = val >= 1000000 ? (val / 1000000).toFixed(1) + ' M€' : Math.round(val / 1000) + ' k€';
+        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3" />
+                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${label}</text>`;
+      }).join('');
+
+      const xLabels = [0, Math.floor(years / 2), years].map(idx => {
+        const p = ptsCurrent[idx];
+        return `<text x="${toX(idx).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${p.year}</text>`;
+      }).join('');
+
+      const endCur = ptsCurrent[ptsCurrent.length - 1].val;
+      const endOpt = ptsOptimized[ptsOptimized.length - 1].val;
+      const diff = endOpt - endCur;
+
+      return `<div>
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto" role="img" aria-label="Projection du patrimoine net">
+            ${yTicks}
+            <path d="${areaPath(ptsOptimized)}" fill="color-mix(in srgb, var(--chart-1) 14%, transparent)" />
+            <path d="${linePath(ptsCurrent)}" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="5 4" />
+            <path d="${linePath(ptsOptimized)}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" />
+            <circle cx="${toX(years).toFixed(1)}" cy="${toY(endCur).toFixed(1)}" r="3.5" fill="var(--muted-foreground)" />
+            <circle cx="${toX(years).toFixed(1)}" cy="${toY(endOpt).toFixed(1)}" r="4.5" fill="var(--chart-1)" />
+            ${xLabels}
+          </svg>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs border-t border-[var(--border)] mt-1">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+              <span class="inline-block w-3 h-0.5 border-t-2 border-dashed border-[var(--muted-foreground)]"></span>
+              Actuel (${CURRENT_YEAR + years}) : <strong class="text-[var(--foreground)] tabular-nums">${fmtEur(endCur)}</strong>
+            </span>
+            <span class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+              <span class="inline-block w-3 h-1 rounded-full" style="background:var(--chart-1);"></span>
+              Optimisé (+1,6 % fin.) : <strong class="text-[var(--foreground)] tabular-nums">${fmtEur(endOpt)}</strong>
+            </span>
+          </div>
+          <span class="font-medium tint-success px-2 py-0.5 rounded-full tabular-nums">+${fmtEur(diff)} de gain estimé</span>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 10. RENDU DES 4 VUES PRINCIPALES
+    // =========================================================================
+    function render() {
+      const a = computeAnalytics(state);
+
+      // Update header & tab badges
+      document.getElementById('demo-badge').classList.toggle('hidden', !state.isDemo);
+      document.getElementById('tab-asset-count').textContent = state.assets.length;
+      document.getElementById('tab-insight-count').textContent = a.insights.length;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeTab);
+      });
+
+      const root = document.getElementById('main-content');
+      if (activeTab === 'overview') root.innerHTML = renderOverview(a);
+      else if (activeTab === 'family') root.innerHTML = renderFamilyAndTax(a);
+      else if (activeTab === 'assets') root.innerHTML = renderAssets(a);
+      else if (activeTab === 'advisor') root.innerHTML = renderAdvisor(a);
+
+      bindViewEvents(a);
+    }
+
+    // --- VUE 1 : VUE D'ENSEMBLE ---
+    function renderOverview(a) {
+      const tmiPct = Math.round(a.tmi * 100);
+      const topInsights = a.insights.slice(0, 3);
+
+      const scoreItems = [
+        { label: 'Diversification', val: a.scores.diversification },
+        { label: 'Liquidité', val: a.scores.liquidite },
+        { label: 'Rendement fin.', val: a.scores.rendement },
+        { label: 'Fiscalité', val: a.scores.fiscalite },
+        { label: 'Transmission', val: a.scores.transmission }
+      ];
+
+      return `<div class="space-y-5">
+        <!-- KPI Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="surface-card p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">Patrimoine net</div>
+            <div class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums mt-1">${fmtEur(a.totalNet)}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">Brut ${fmtEur(a.totalGross)} · Dettes ${fmtEur(a.totalDebt)}</div>
+          </div>
+          <div class="surface-card p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">Répartition Immo / Mobilier</div>
+            <div class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums mt-1">${Math.round(a.immoShare)} % / ${Math.round(a.mobilierShare)} %</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">Liquidités dispo : ${fmtEur(a.totalLiquid)}</div>
+          </div>
+          <div class="surface-card p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">Fiscalité 2026 (TMI &amp; IFI)</div>
+            <div class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums mt-1">TMI ${tmiPct} %</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">IR est. ${fmtEur(a.taxCalc.estimatedTax)} · ${a.ifiTax > 0 ? 'IFI ' + fmtEur(a.ifiTax) : 'Hors IFI'}</div>
+          </div>
+          <div class="surface-card p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">Score patrimonial</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums">${a.scores.global}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">/ 100</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">Rendement fin. net : ${fmtPct(a.avgFinancialNetYield)}</div>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="surface-card p-4 sm:p-5 lg:col-span-6">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold">Répartition du patrimoine brut</h2>
+              <button data-goto="assets" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Gérer les biens →</button>
+            </div>
+            ${buildAllocationDonutSVG(a.buckets, a.totalGross)}
+          </div>
+
+          <div class="surface-card p-4 sm:p-5 lg:col-span-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-semibold">Projection patrimoniale nette</h2>
+                <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+                  <label class="flex items-center gap-1.5">
+                    Horizon
+                    <select id="proj-years" class="field-input !w-auto !py-1 !px-2 text-xs">
+                      <option value="5" ${projectionYears === 5 ? 'selected' : ''}>5 ans</option>
+                      <option value="10" ${projectionYears === 10 ? 'selected' : ''}>10 ans</option>
+                      <option value="15" ${projectionYears === 15 ? 'selected' : ''}>15 ans</option>
+                      <option value="20" ${projectionYears === 20 ? 'selected' : ''}>20 ans</option>
+                    </select>
+                  </label>
+                  <label class="flex items-center gap-1.5">
+                    Épargne +
+                    <input id="proj-extra" type="range" min="0" max="1500" step="100" value="${projectionExtraMonthly}" class="w-16 accent-[var(--primary)]" />
+                    <span class="tabular-nums text-[var(--foreground)]">${fmtEur(projectionExtraMonthly)}</span>
+                  </label>
+                </div>
+              </div>
+              ${buildProjectionChartSVG(a, projectionYears, projectionExtraMonthly)}
+            </div>
+          </div>
+        </section>
+
+        <!-- Highlights: Special Assets + Scores -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Priority Recommendations -->
+          <div class="surface-card p-4 sm:p-5 lg:col-span-7">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold">Pistes d'amélioration prioritaires</h2>
+              <button data-goto="advisor" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Dialoguer avec le conseiller →</button>
+            </div>
+            ${topInsights.length === 0
+              ? `<div class="text-xs text-[var(--muted-foreground)] py-6 text-center">Complétez votre situation familiale et vos actifs pour obtenir vos recommandations personnalisées.</div>`
+              : `<div class="space-y-2.5">${topInsights.map(ins => `
+                <div class="surface-subtle p-3.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-xs px-2 py-0.5 rounded-full font-medium ${ins.priority === 'high' ? 'tint-warning' : ins.priority === 'medium' ? 'tint-primary' : 'tint-success'}">${esc(ins.category)}</span>
+                      <span class="text-xs font-semibold truncate">${esc(ins.title)}</span>
+                    </div>
+                    <span class="text-xs font-medium text-[var(--primary)] tabular-nums shrink-0">${esc(ins.impact)}</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(ins.action)}</p>
+                </div>`).join('')}
+              </div>`}
+          </div>
+
+          <!-- Score breakdown & Special trackers -->
+          <div class="surface-card p-4 sm:p-5 lg:col-span-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold mb-3">Équilibre patrimonial</h2>
+              <div class="space-y-2.5">
+                ${scoreItems.map(s => `
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="text-[var(--muted-foreground)]">${s.label}</span>
+                      <span class="font-medium tabular-nums">${s.val}/100</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width:${s.val}%; background:${s.val >= 75 ? 'var(--success)' : s.val >= 55 ? 'var(--primary)' : 'var(--warning)'};"></div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[var(--border)] grid grid-cols-2 gap-2.5 text-xs">
+              <div class="surface-subtle p-2.5">
+                <div class="text-[var(--muted-foreground)]">Économie Jeanbrun</div>
+                <div class="font-semibold tabular-nums mt-0.5 text-sm">${fmtEur(a.totalJeanbrunTaxSaving)}<span class="text-xs font-normal text-[var(--muted-foreground)]">/an</span></div>
+              </div>
+              <div class="surface-subtle p-2.5">
+                <div class="text-[var(--muted-foreground)]">Gain latent Nue-Prop.</div>
+                <div class="font-semibold tabular-nums mt-0.5 text-sm">+${fmtEur(a.totalNpLatentGain)}</div>
+              </div>
+              <div class="surface-subtle p-2.5">
+                <div class="text-[var(--muted-foreground)]">Mensualités crédits</div>
+                <div class="font-semibold tabular-nums mt-0.5 text-sm">${fmtEur(a.totalMonthlyDebt)}<span class="text-xs font-normal text-[var(--muted-foreground)]">/mois</span></div>
+              </div>
+              <div class="surface-subtle p-2.5">
+                <div class="text-[var(--muted-foreground)]">Assiette IFI nette</div>
+                <div class="font-semibold tabular-nums mt-0.5 text-sm">${fmtEur(a.ifiNetBase)}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>`;
+    }
+
+    // --- VUE 2 : SITUATION FAMILIALE & FICHE D'IMPÔT ---
+    function renderFamilyAndTax(a) {
+      const f = state.family;
+      const t = state.tax;
+      const isCouple = f.status === 'marie' || f.status === 'pacse' || f.status === 'concubinage';
+      const suggestedParts = computeSuggestedParts(f);
+
+      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Situation Familiale -->
+        <section class="surface-card p-4 sm:p-5 lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold">Situation familiale &amp; objectifs</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Conditionne la fiscalité, le quotient familial et la transmission.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label" for="fam-status">Situation matrimoniale</label>
+              <select id="fam-status" class="field-input">
+                ${Object.entries(MARITAL_LABELS).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="fam-regime">Régime matrimonial</label>
+              <select id="fam-regime" class="field-input" ${f.status !== 'marie' ? 'disabled' : ''}>
+                ${Object.entries(REGIME_LABELS).map(([k, v]) => `<option value="${k}" ${f.regime === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="fam-age1">Âge déclarant 1</label>
+              <input id="fam-age1" type="number" min="18" max="105" value="${f.age1 || ''}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label" for="fam-age2">Âge conjoint / partenaire</label>
+              <input id="fam-age2" type="number" min="18" max="105" value="${f.age2 || ''}" class="field-input tabular-nums" ${!isCouple ? 'disabled placeholder="—"' : ''} />
+            </div>
+            <div>
+              <label class="field-label" for="fam-savings">Capacité d'épargne mensuelle (€)</label>
+              <input id="fam-savings" type="number" min="0" step="50" value="${f.monthlySavings || 0}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label" for="fam-risk">Profil de risque souhaité</label>
+              <select id="fam-risk" class="field-input">
+                <option value="prudent" ${f.riskProfile === 'prudent' ? 'selected' : ''}>Prudent (sécurité prioritaire)</option>
+                <option value="equilibre" ${f.riskProfile === 'equilibre' ? 'selected' : ''}>Équilibré (diversification)</option>
+                <option value="dynamique" ${f.riskProfile === 'dynamique' ? 'selected' : ''}>Dynamique (horizon long terme)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dispositions juridiques -->
+          <div class="flex flex-wrap gap-4 pt-1 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="fam-testament" type="checkbox" ${f.hasTestament ? 'checked' : ''} class="accent-[var(--primary)]" />
+              <span>Testament rédigé</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="fam-ddv" type="checkbox" ${f.hasDonationDernierVivant ? 'checked' : ''} class="accent-[var(--primary)]" />
+              <span>Donation au dernier vivant</span>
+            </label>
+          </div>
+
+          <!-- Enfants -->
+          <div class="pt-3 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold">Enfants (${(f.children || []).length})</span>
+              <button id="btn-add-child" class="btn-secondary text-xs px-2.5 py-1 cursor-pointer">+ Ajouter un enfant</button>
+            </div>
+            ${(f.children || []).length === 0
+              ? `<p class="text-xs text-[var(--muted-foreground)]">Aucun enfant renseigné.</p>`
+              : `<div class="space-y-2">${f.children.map((c, idx) => `
+                <div class="flex flex-wrap items-center gap-2 surface-subtle p-2">
+                  <input type="text" data-child-field="name" data-child-idx="${idx}" value="${esc(c.name)}" class="field-input !w-28 !py-1 text-xs" placeholder="Prénom" />
+                  <label class="flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
+                    Âge
+                    <input type="number" min="0" max="70" data-child-field="age" data-child-idx="${idx}" value="${c.age}" class="field-input !w-16 !py-1 text-xs tabular-nums" />
+                  </label>
+                  <label class="flex items-center gap-1.5 text-xs cursor-pointer ml-auto">
+                    <input type="checkbox" data-child-field="fiscallyDependent" data-child-idx="${idx}" ${c.fiscallyDependent ? 'checked' : ''} class="accent-[var(--primary)]" />
+                    <span>À charge fiscale</span>
+                  </label>
+                  <button data-remove-child="${idx}" class="btn-ghost text-xs px-2 py-1 cursor-pointer text-[var(--error)]">✕</button>
+                </div>`).join('')}
+              </div>`}
+          </div>
+
+          <!-- Objectifs -->
+          <div class="pt-3 border-t border-[var(--border)]">
+            <div class="text-xs font-semibold mb-2">Objectifs patrimoniaux prioritaires</div>
+            <div class="flex flex-wrap gap-2">
+              ${OBJECTIVE_LIST.map(obj => {
+                const active = (f.objectives || []).includes(obj.id);
+                return `<button data-toggle-obj="${obj.id}" class="text-xs px-3 py-1.5 rounded-full border cursor-pointer transition ${active ? 'tint-primary border-[var(--primary)] font-medium' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">${obj.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Notes libres -->
+          <div>
+            <label class="field-label" for="fam-notes">Description libre de votre contexte familial &amp; projets</label>
+            <textarea id="fam-notes" rows="3" class="field-input" placeholder="Ex : Projet d'études supérieures dans 3 ans, souhait de retraite à 63 ans, parents âgés...">${esc(f.notes || '')}</textarea>
+          </div>
+        </section>
+
+        <!-- Fiche d'Impôt -->
+        <section class="surface-card p-4 sm:p-5 lg:col-span-6 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Fiche d'impôt (Avis d'imposition 2026)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Saisissez les lignes de votre dernier avis pour calibrer TMI, LEP, PER et Jeanbrun.</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full tint-primary font-semibold tabular-nums shrink-0">TMI ${Math.round(a.tmi * 100)} %</span>
+          </div>
+
+          <!-- Résumé fiscal calculé -->
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <div class="surface-subtle p-3">
+              <div class="text-[var(--muted-foreground)]">IR estimé (barème 2026)</div>
+              <div class="text-base font-semibold tabular-nums mt-0.5">${fmtEur(a.taxCalc.estimatedTax)}</div>
+            </div>
+            <div class="surface-subtle p-3">
+              <div class="text-[var(--muted-foreground)]">Taux moyen</div>
+              <div class="text-base font-semibold tabular-nums mt-0.5">${fmtPct(a.taxCalc.avgRate)}</div>
+            </div>
+            <div class="surface-subtle p-3">
+              <div class="text-[var(--muted-foreground)]">Quotient (rev/part)</div>
+              <div class="text-base font-semibold tabular-nums mt-0.5">${fmtEur(a.taxCalc.qf)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label" for="tax-rfr">Revenu Fiscal de Référence — RFR (€)</label>
+              <input id="tax-rfr" type="number" min="0" step="500" value="${t.rfr || 0}" class="field-input tabular-nums" />
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Page 1 de l'avis · Détermine l'éligibilité LEP</div>
+            </div>
+            <div>
+              <label class="field-label" for="tax-rni">Revenu net imposable (€)</label>
+              <input id="tax-rni" type="number" min="0" step="500" value="${t.netTaxableIncome || 0}" class="field-input tabular-nums" />
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Base du barème progressif 2026</div>
+            </div>
+            <div>
+              <label class="field-label" for="tax-parts">Nombre de parts fiscales <button id="btn-sync-parts" class="text-[var(--link)] hover:underline ml-1 cursor-pointer">(auto : ${suggestedParts})</button></label>
+              <input id="tax-parts" type="number" min="1" max="12" step="0.25" value="${t.parts || suggestedParts}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label" for="tax-paid">Impôt net payé sur l'avis (€)</label>
+              <input id="tax-paid" type="number" min="0" step="100" value="${t.taxPaid || 0}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label" for="tax-per">Plafond épargne retraite (PER) disponible (€)</label>
+              <input id="tax-per" type="number" min="0" step="100" value="${t.perPlafond || 0}" class="field-input tabular-nums" />
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Page 3 de l'avis d'imposition (total 3 ans)</div>
+            </div>
+            <div>
+              <label class="field-label" for="tax-pas">Taux prélèvement à la source (%)</label>
+              <input id="tax-pas" type="number" min="0" max="45" step="0.1" value="${t.pasRate || 0}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label" for="tax-foncier">Autres revenus fonciers nets (€/an)</label>
+              <input id="tax-foncier" type="number" step="100" value="${t.foncierNet || 0}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label" for="tax-rcm">Revenus capitaux mobiliers déclarés (€/an)</label>
+              <input id="tax-rcm" type="number" min="0" step="100" value="${t.rcm || 0}" class="field-input tabular-nums" />
+            </div>
+          </div>
+
+          <!-- Analyseur rapide de texte d'avis d'impôt -->
+          <div class="pt-3 border-t border-[var(--border)]">
+            <label class="field-label" for="tax-paste">Import rapide : collez des lignes de votre fiche d'impôt</label>
+            <div class="flex gap-2">
+              <input id="tax-paste" type="text" class="field-input text-xs" placeholder="Ex : RFR 98000 €, revenu imposable 92000 €, 2.5 parts, plafond PER 11500 €" />
+              <button id="btn-parse-tax" class="btn-secondary text-xs px-3 py-1.5 shrink-0 cursor-pointer">Extraire</button>
+            </div>
+          </div>
+
+          ${a.taxCalc.qfCapped ? `<div class="text-xs p-2.5 rounded-lg tint-warning">Plafonnement du quotient familial atteint (avantage limité à 1 791 € par demi-part supplémentaire).</div>` : ''}
+          ${a.lepEligible ? `<div class="text-xs p-2.5 rounded-lg tint-success">Bonne nouvelle : votre RFR (${fmtEur(t.rfr)}) vous rend éligible au <strong>LEP à 2,50 % net</strong>.</div>` : ''}
+        </section>
+      </div>`;
+    }
+
+    // --- VUE 3 : INVENTAIRE GUIDÉ DES BIENS ---
+    function renderAssets(a) {
+      const filtered = a.assetDetails.filter(item => {
+        if (assetFilter === 'all') return true;
+        return item.asset.category === assetFilter;
+      });
+
+      return `<div class="space-y-5">
+        <!-- Assistant guidé d'identification -->
+        <section class="surface-card p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">Assistant d'identification de vos biens</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Cliquez sur une catégorie pour déclarer un bien avec ses caractéristiques fiscales et patrimoniales.</p>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${state.assets.length} bien(s) identifié(s)</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            ${ASSET_CATALOG.map(cat => {
+              const items = state.assets.filter(x => x.type === cat.type);
+              const total = items.reduce((s, x) => s + computeAssetValueAndYield(x, a.tmi).grossValue, 0);
+              const has = items.length > 0;
+              return `<button data-add-type="${cat.type}" class="text-left p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-2 ${has ? 'border-[var(--primary)]' : 'border-[var(--border)]'}" style="background:${has ? 'color-mix(in srgb, var(--primary) 6%, var(--card))' : 'var(--card)'};">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold truncate">${esc(cat.short)}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded-full ${has ? 'tint-primary font-medium' : 'text-[var(--muted-foreground)]'}" style="${!has ? 'background:color-mix(in srgb, var(--foreground) 6%, transparent);' : ''}">${has ? items.length : '+'}</span>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-1 line-clamp-2">${esc(cat.desc)}</div>
+                </div>
+                <div class="text-xs font-medium tabular-nums ${has ? 'text-[var(--foreground)]' : 'text-[var(--primary)]'}">
+                  ${has ? fmtEur(total) : '+ Identifier'}
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Liste détaillée des biens -->
+        <section class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button data-filter="all" class="text-xs px-3 py-1.5 rounded-lg cursor-pointer ${assetFilter === 'all' ? 'btn-primary' : 'btn-secondary'}">Tous (${state.assets.length})</button>
+              <button data-filter="immobilier" class="text-xs px-3 py-1.5 rounded-lg cursor-pointer ${assetFilter === 'immobilier' ? 'btn-primary' : 'btn-secondary'}">Immobilier (${state.assets.filter(x => x.category === 'immobilier').length})</button>
+              <button data-filter="mobilier" class="text-xs px-3 py-1.5 rounded-lg cursor-pointer ${assetFilter === 'mobilier' ? 'btn-primary' : 'btn-secondary'}">Mobilier &amp; Épargne (${state.assets.filter(x => x.category === 'mobilier').length})</button>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
+              Total brut affiché : <strong class="text-[var(--foreground)]">${fmtEur(filtered.reduce((s, i) => s + i.metrics.grossValue, 0))}</strong>
+            </div>
+          </div>
+
+          ${filtered.length === 0
+            ? `<div class="surface-card p-8 text-center text-xs text-[var(--muted-foreground)]">Aucun bien dans cette catégorie. Utilisez l'assistant ci-dessus pour ajouter vos actifs.</div>`
+            : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${filtered.map(({ asset, metrics }) => renderAssetCard(asset, metrics, a.tmi)).join('')}</div>`}
+        </section>
+      </div>`;
+    }
+
+    function renderAssetCard(asset, m, tmi) {
+      const catMeta = ASSET_CATALOG.find(c => c.type === asset.type) || { short: asset.type };
+      const badges = [];
+      let extraInfo = '';
+
+      if (asset.type === 'livret') {
+        badges.push(`${asset.subType} · ${fmtPct(asset.rate)}`);
+        badges.push(asset.taxFree ? 'Exonéré IR & PS' : 'Fiscalisé PFU');
+      } else if (asset.type === 'assurance_vie') {
+        const age = CURRENT_YEAR - (Number(asset.openYear) || CURRENT_YEAR);
+        badges.push(`Ouverte ${asset.openYear} (${age} ans)`);
+        badges.push(`${asset.euroShare}% € / ${100 - asset.euroShare}% UC`);
+        const pv = Math.max(0, (Number(asset.balance) || 0) - (Number(asset.totalPremiums) || 0));
+        extraInfo = `Versements : ${fmtEur(asset.totalPremiums)} · Plus-value latente : ${fmtEur(pv)} · Frais UC : ${fmtPct(asset.fees)}`;
+      } else if (asset.type === 'cat') {
+        badges.push(`${fmtPct(asset.rate)} brut`);
+        badges.push(`Échéance ${asset.maturityDate || '—'}`);
+        extraInfo = `Rendement net estimé : ${fmtPct(m.annualNetYieldPct)} (${asset.taxMode === 'bareme' ? 'Barème' : 'PFU 30 %'})`;
+      } else if (asset.type === 'pel') {
+        const age = CURRENT_YEAR - (Number(asset.openYear) || 2020);
+        badges.push(`Ouvert ${asset.openYear} (${age} ans)`);
+        badges.push(`${fmtPct(asset.rate)} brut → ${fmtPct(m.annualNetYieldPct)} net`);
+        if (asset.openYear >= 2011) extraInfo = `Échéance réglementaire (15 ans) : ${Number(asset.openYear) + 15}`;
+      } else if (asset.type === 'cel') {
+        badges.push(`Ouvert ${asset.openYear}`);
+        badges.push(`${fmtPct(asset.rate)} brut → ${fmtPct(m.annualNetYieldPct)} net`);
+      } else if (asset.type === 'peg') {
+        badges.push(`Dispo : ${fmtEur(asset.availableBalance)}`);
+        if (asset.annualMatching > 0) badges.push(`Abondement ${fmtEur(asset.annualMatching)}/an`);
+        extraInfo = `Support : ${asset.allocation === 'actionnariat_salarie' ? 'Actionnariat salarié (concentration)' : asset.allocation}`;
+      } else if (asset.type === 'maison') {
+        badges.push(asset.usage === 'rp' ? 'Résidence Principale (-30 % IFI)' : asset.usage === 'secondaire' ? 'Résidence Secondaire' : 'Locatif');
+        if (asset.dpe) badges.push(`DPE ${asset.dpe}`);
+        extraInfo = asset.debtRemaining > 0
+          ? `Crédit restant : ${fmtEur(asset.debtRemaining)} (${fmtPct(asset.loanRate)}, ${fmtEur(asset.monthlyPayment)}/mois, fin ${asset.loanEndYear})`
+          : `Libre de crédit · Taxe foncière : ${fmtEur(asset.propertyTax)}/an`;
+      } else if (asset.type === 'jeanbrun') {
+        const jb = computeJeanbrunMetrics(asset, tmi);
+        badges.push(`Jeanbrun ${asset.propertyKind === 'ancien_travaux' ? 'Ancien' : 'Neuf'}`);
+        badges.push(`Amort. ${fmtEur(jb.annualAmort)}/an`);
+        badges.push(`Éco. impôt ${fmtEur(jb.annualTaxSaving)}/an`);
+        extraInfo = `Loyer ${fmtEur(asset.monthlyRent)}/mois · Déficit global ${fmtEur(jb.deficitImputableGlobal)}/an · Fin 9 ans : ${jb.endYear} · Crédit : ${fmtEur(asset.debtRemaining)}`;
+      } else if (asset.type === 'nue_propriete') {
+        const np = computeNueProprieteMetrics(asset);
+        badges.push(`NP ${Math.round(np.npPct * 100)} % (art. 669)`);
+        badges.push(asset.ifiExempt ? 'Hors IFI' : 'Soumis IFI');
+        extraInfo = `Pleine propriété : ${fmtEur(np.fullVal)} · Usufruitier : ${asset.usufructType === 'temporaire' ? `${asset.remainingYears} ans fixes` : `${asset.usufructuaryAge} ans`} · Gain réunion : +${fmtEur(np.latentReunionGain)}`;
+      } else {
+        badges.push(asset.wrapper || 'Financier');
+        badges.push(`Rend. net est. ${fmtPct(m.annualNetYieldPct)}`);
+      }
+
+      return `<article class="surface-card p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2 py-0.5 rounded-md font-medium ${asset.category === 'immobilier' ? 'tint-primary' : 'tint-success'}">${esc(catMeta.short)}</span>
+                <h3 class="text-sm font-semibold truncate">${esc(asset.name)}</h3>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                ${badges.map(b => `<span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">${esc(b)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="text-right shrink-0 tabular-nums">
+              <div class="text-base font-semibold">${fmtEur(m.grossValue)}</div>
+              ${m.debt > 0 ? `<div class="text-xs text-[var(--muted-foreground)]">Net : ${fmtEur(m.netValue)}</div>` : `<div class="text-xs text-[var(--muted-foreground)]">${fmtPct(m.annualNetYieldPct)} net</div>`}
+            </div>
+          </div>
+          ${extraInfo ? `<p class="text-xs text-[var(--muted-foreground)] mt-2.5 leading-relaxed">${esc(extraInfo)}</p>` : ''}
+          ${asset.notes ? `<p class="text-xs text-[var(--muted-foreground)] mt-1 italic">${esc(asset.notes)}</p>` : ''}
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button data-edit-asset="${asset.id}" class="btn-secondary text-xs px-2.5 py-1 cursor-pointer">Modifier</button>
+          <button data-delete-asset="${asset.id}" class="btn-ghost text-xs px-2.5 py-1 cursor-pointer text-[var(--error)]">Supprimer</button>
+        </div>
+      </article>`;
+    }
+
+    // --- VUE 4 : CONSEILLER & DIALOGUE PATRIMONIAL ---
+    function renderAdvisor(a) {
+      if (state.chatHistory.length === 0) {
+        const welcome = generateAdvisorReply('bilan global');
+        state.chatHistory.push({
+          id: uid('m'),
+          role: 'bot',
+          html: `<p>Bonjour ! Je suis votre conseiller patrimonial. J'ai analysé votre situation familiale, votre fiche d'impôt (<strong>TMI ${Math.round(a.tmi * 100)} %</strong>) et vos <strong>${state.assets.length} biens</strong>.</p>` + welcome.text
+        });
+      }
+
+      const quickPrompts = [
+        'Fais un bilan complet et un plan d\'action',
+        'Comment réduire mes impôts (TMI, PER, PFU) ?',
+        'Optimiser mon appartement Jeanbrun',
+        'Que faire de mon PEL, CEL, CAT et livrets ?',
+        'Analyse de ma maison en nue-propriété et IFI',
+        'Que faire de mon PEG disponible ?',
+        'Optimiser mon Assurance-Vie et la transmission'
+      ];
+
+      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Colonne Dialogue -->
+        <section class="surface-card lg:col-span-7 flex flex-col" style="min-height: 540px; max-height: 76vh;">
+          <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Dialogue patrimonial interactif</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Posez vos questions ou décrivez un bien à ajouter en langage naturel.</p>
+            </div>
+            <button id="btn-clear-chat" class="btn-ghost text-xs px-2.5 py-1 cursor-pointer">Effacer</button>
+          </div>
+
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3">
+            ${state.chatHistory.map(m => `
+              <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="${m.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-bot'} px-3.5 py-2.5 max-w-[90%] text-xs sm:text-sm prose-mini">
+                  ${m.role === 'user' ? `<p>${esc(m.text)}</p>` : m.html}
+                  ${m.action ? `<div class="mt-2.5 pt-2 border-t border-[var(--border)]">
+                    <button data-apply-chat-action="${m.action.id}" class="btn-primary text-xs px-3 py-1.5 cursor-pointer" ${m.action.applied ? 'disabled style="opacity:0.6"' : ''}>${m.action.applied ? '✓ Appliqué au dossier' : esc(m.action.label)}</button>
+                  </div>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+
+          <!-- Quick Prompts -->
+          <div class="px-4 py-2 border-t border-[var(--border)] flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${quickPrompts.map(q => `<button data-quick-prompt="${esc(q)}" class="chip-btn whitespace-nowrap shrink-0">${esc(q)}</button>`).join('')}
+          </div>
+
+          <!-- Input -->
+          <form id="chat-form" class="p-3 border-t border-[var(--border)] flex gap-2">
+            <input id="chat-input" type="text" class="field-input text-sm" placeholder="Ex : Comment optimiser mes impôts ? ou Ajoute un Livret A de 15 000 €..." autocomplete="off" />
+            <button type="submit" class="btn-primary px-4 py-2 text-xs sm:text-sm shrink-0 cursor-pointer">Envoyer</button>
+          </form>
+        </section>
+
+        <!-- Colonne Pistes d'amélioration détaillées -->
+        <section class="lg:col-span-5 space-y-3">
+          <div class="surface-card p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-semibold">Diagnostic &amp; Pistes détectées (${a.insights.length})</h2>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mb-3">Calculées en temps réel à partir de votre fiche d'impôt, de votre famille et de vos actifs.</p>
+            <div class="space-y-2.5 max-h-[62vh] overflow-y-auto pr-1">
+              ${a.insights.length === 0
+                ? `<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">Aucune alerte active — renseignez votre patrimoine pour lancer l'audit.</div>`
+                : a.insights.map(ins => `
+                  <div class="surface-subtle p-3 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs px-2 py-0.5 rounded-full font-medium ${ins.priority === 'high' ? 'tint-warning' : ins.priority === 'medium' ? 'tint-primary' : 'tint-success'}">${esc(ins.category)}</span>
+                      <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${esc(ins.impact)}</span>
+                    </div>
+                    <div class="text-xs font-semibold">${esc(ins.title)}</div>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(ins.summary)}</p>
+                    <p class="text-xs font-medium pt-1 border-t border-[var(--border)]">Piste : ${esc(ins.action)}</p>
+                  </div>`).join('')}
+            </div>
+          </div>
+        </section>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 11. MODALES (ÉDITEUR DE BIEN SPÉCIALISÉ, SAISIE LIBRE, GESTION DOSSIER)
+    // =========================================================================
+    function openAssetModal(type, existingAsset = null) {
+      const isEdit = Boolean(existingAsset);
+      const a = existingAsset ? { ...existingAsset } : getDefaultAssetByType(type);
+      const cat = ASSET_CATALOG.find(c => c.type === a.type) || { title: a.type };
+
+      let specificFields = '';
+      if (a.type === 'livret') {
+        specificFields = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Type de livret</label>
+              <select id="m-subType" class="field-input">
+                ${Object.keys(LIVRET_PRESETS).map(k => `<option value="${k}" ${a.subType === k ? 'selected' : ''}>${k} (${LIVRET_PRESETS[k].rate} %)</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Encours total (€)</label>
+              <input id="m-balance" type="number" min="0" step="100" value="${a.balance}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Taux annuel (%)</label>
+              <input id="m-rate" type="number" min="0" max="15" step="0.05" value="${a.rate}" class="field-input tabular-nums" />
+            </div>
+            <div class="flex items-center pt-5">
+              <label class="flex items-center gap-2 text-xs cursor-pointer">
+                <input id="m-taxFree" type="checkbox" ${a.taxFree ? 'checked' : ''} class="accent-[var(--primary)]" />
+                <span>Exonéré d'IR et de prélèvements sociaux</span>
+              </label>
+            </div>
+          </div>`;
+      } else if (a.type === 'assurance_vie') {
+        specificFields = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Assureur / Nom du contrat</label>
+              <input id="m-insurer" type="text" value="${esc(a.insurer || '')}" class="field-input" />
+            </div>
+            <div>
+              <label class="field-label">Année d'ouverture (clé pour les 8 ans)</label>
+              <input id="m-openYear" type="number" min="1980" max="2026" value="${a.openYear}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Valorisation actuelle (€)</label>
+              <input id="m-balance" type="number" min="0" step="500" value="${a.balance}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Total des versements nets (€)</label>
+              <input id="m-totalPremiums" type="number" min="0" step="500" value="${a.totalPremiums}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Part Fonds Euros (% — reste en UC)</label>
+              <input id="m-euroShare" type="number" min="0" max="100" value="${a.euroShare}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Frais de gestion annuels UC (%)</label>
+              <input id="m-fees" type="number" min="0" max="3" step="0.05" value="${a.fees}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Rendement Fonds € estimé (%)</label>
+              <input id="m-euroRate" type="number" min="0" max="10" step="0.1" value="${a.euroRate}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Rendement UC estimé (%)</label>
+              <input id="m-ucRate" type="number" min="0" max="15" step="0.1" value="${a.ucRate}" class="field-input tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Clause bénéficiaire</label>
+              <select id="m-beneficiaryClause" class="field-input">
+                <option value="standard" ${a.beneficiaryClause === 'standard' ? 'selected' : ''}>Standard (Conjoint, à défaut enfants)</option>
+                <option value="demembree" ${a.beneficiaryClause === 'demembree' ? 'selected' : ''}>Démembrée (usufruit conjoint / NP enfants)</option>
+                <option value="nominative" ${a.beneficiaryClause === 'nominative' ? 'selected' : ''}>Nominative personnalisée</option>
+                <option value="a_verifier" ${a.beneficiaryClause === 'a_verifier' ? 'selected' : ''}>À vérifier</option>
+              </select>
+            </div>
+          </div>`;
+      } else if (a.type === 'cat') {
+        specificFields = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Établissement</label>
+              <input id="m-bank" type="text" value="${esc(a.bank || '')}" class="field-input" />
+            </div>
+            <div>
+              <label class="field-label">Capital placé (€)</label>
+              <input id="m-balance" type="number" min="0" step="500" value="${a.balance}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Taux brut garanti (%)</label>
+              <input id="m-rate" type="number" min="0" max="12" step="0.05" value="${a.rate}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Date d'échéance (AAAA-MM)</label>
+              <input id="m-maturityDate" type="month" value="${esc(a.maturityDate || '2027-06')}" class="field-input" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Option fiscale</label>
+              <select id="m-taxMode" class="field-input">
+                <option value="pfu" ${a.taxMode === 'pfu' ? 'selected' : ''}>PFU — Prélèvement Forfaitaire Unique (30 %)</option>
+                <option value="bareme" ${a.taxMode === 'bareme' ? 'selected' : ''}>Barème progressif IR + PS 17,2 %</option>
+              </select>
+            </div>
+          </div>`;
+      } else if (a.type === 'pel' || a.type === 'cel') {
+        specificFields = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Encours actuel (€)</label>
+              <input id="m-balance" type="number" min="0" step="100" value="${a.balance}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Année d'ouverture</label>
+              <input id="m-openYear" type="number" min="1985" max="2026" value="${a.openYear}" class="field-input tabular-nums" />
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${a.type === 'pel' ? 'Avant 2018 : exo IR jusqu\'à 12 ans. Après mars 2011 : clôture auto à 15 ans.' : 'Depuis 2018 : soumis au PFU 30 %.'}</div>
+            </div>
+            <div>
+              <label class="field-label">Taux brut annuel (%)</label>
+              <input id="m-rate" type="number" min="0" max="10" step="0.05" value="${a.rate}" class="field-input tabular-nums" />
+            </div>
+            ${a.type === 'pel' ? `<div>
+              <label class="field-label">Versement mensuel (€)</label>
+              <input id="m-monthlyDeposit" type="number" min="0" step="10" value="${a.monthlyDeposit || 0}" class="field-input tabular-nums" />
+            </div>` : ''}
+          </div>`;
+      } else if (a.type === 'peg') {
+        specificFields = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Entreprise / Teneur de compte</label>
+              <input id="m-company" type="text" value="${esc(a.company || '')}" class="field-input" />
+            </div>
+            <div>
+              <label class="field-label">Encours total (€)</label>
+              <input id="m-balance" type="number" min="0" step="500" value="${a.balance}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Part déjà disponible (> 5 ans, €)</label>
+              <input id="m-availableBalance" type="number" min="0" step="500" value="${a.availableBalance}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Abondement employeur annuel (€)</label>
+              <input id="m-annualMatching" type="number" min="0" step="100" value="${a.annualMatching}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Support majoritaire (FCPE)</label>
+              <select id="m-allocation" class="field-input">
+                <option value="monetaire" ${a.allocation === 'monetaire' ? 'selected' : ''}>Monétaire / Sécuritaire</option>
+                <option value="equilibre" ${a.allocation === 'equilibre' ? 'selected' : ''}>Diversifié / Équilibré</option>
+                <option value="actions" ${a.allocation === 'actions' ? 'selected' : ''}>Actions diversifiées</option>
+                <option value="actionnariat_salarie" ${a.allocation === 'actionnariat_salarie' ? 'selected' : ''}>Actionnariat salarié (titres employeur)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Rendement estimé (% / an)</label>
+              <input id="m-expectedRate" type="number" min="0" max="15" step="0.5" value="${a.expectedRate}" class="field-input tabular-nums" />
+            </div>
+          </div>`;
+      } else if (a.type === 'maison') {
+        specificFields = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Usage</label>
+              <select id="m-usage" class="field-input">
+                <option value="rp" ${a.usage === 'rp' ? 'selected' : ''}>Résidence Principale (-30 % IFI)</option>
+                <option value="secondaire" ${a.usage === 'secondaire' ? 'selected' : ''}>Résidence Secondaire</option>
+                <option value="locatif" ${a.usage === 'locatif' ? 'selected' : ''}>Bien locatif classique</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Valeur vénale estimée (€)</label>
+              <input id="m-marketValue" type="number" min="0" step="5000" value="${a.marketValue}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Capital restant dû (crédit, €)</label>
+              <input id="m-debtRemaining" type="number" min="0" step="1000" value="${a.debtRemaining}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Taux du crédit (%)</label>
+              <input id="m-loanRate" type="number" min="0" max="10" step="0.05" value="${a.loanRate}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Mensualité crédit (€/mois)</label>
+              <input id="m-monthlyPayment" type="number" min="0" step="50" value="${a.monthlyPayment}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Année de fin de crédit</label>
+              <input id="m-loanEndYear" type="number" min="2026" max="2060" value="${a.loanEndYear}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Taxe foncière (€/an)</label>
+              <input id="m-propertyTax" type="number" min="0" step="100" value="${a.propertyTax}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">DPE</label>
+              <select id="m-dpe" class="field-input">
+                ${['A','B','C','D','E','F','G'].map(d => `<option value="${d}" ${a.dpe === d ? 'selected' : ''}>Classe ${d}</option>`).join('')}
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Loyer mensuel hors charges (si locatif, €)</label>
+              <input id="m-monthlyRent" type="number" min="0" step="50" value="${a.monthlyRent || 0}" class="field-input tabular-nums" />
+            </div>
+          </div>`;
+      } else if (a.type === 'jeanbrun') {
+        specificFields = `
+          <div class="p-2.5 rounded-lg tint-primary text-xs mb-3">
+            <strong>Dispositif Jeanbrun (LF 2026)</strong> : amortissement sur 80 % du prix d'acquisition (engagement location nue 9 ans). Déficit foncier imputable jusqu'à 10 700 €/an sur le revenu global.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Nature du bien</label>
+              <select id="m-propertyKind" class="field-input">
+                <option value="neuf" ${a.propertyKind === 'neuf' ? 'selected' : ''}>Neuf / VEFA (3,5 % à 5,5 %)</option>
+                <option value="ancien_travaux" ${a.propertyKind === 'ancien_travaux' ? 'selected' : ''}>Ancien + ≥ 30 % travaux (3 % à 4 %)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Niveau de loyer conventionné</label>
+              <select id="m-rentTier" class="field-input">
+                <option value="intermediaire" ${a.rentTier === 'intermediaire' ? 'selected' : ''}>Intermédiaire (plaf. 8 000 €/an)</option>
+                <option value="social" ${a.rentTier === 'social' ? 'selected' : ''}>Social (plaf. 10 000 €/an)</option>
+                <option value="tres_social" ${a.rentTier === 'tres_social' ? 'selected' : ''}>Très social (plaf. 12 000 €/an)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Prix de revient / acquisition (€)</label>
+              <input id="m-purchasePrice" type="number" min="0" step="5000" value="${a.purchasePrice}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Année d'acquisition / mise en location</label>
+              <input id="m-startYear" type="number" min="2026" max="2028" value="${a.startYear}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Loyer mensuel hors charges (€)</label>
+              <input id="m-monthlyRent" type="number" min="0" step="20" value="${a.monthlyRent}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Charges annuelles déductibles (TF, copro, gestion, €)</label>
+              <input id="m-annualCharges" type="number" min="0" step="100" value="${a.annualCharges}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Intérêts d'emprunt annuels (€)</label>
+              <input id="m-annualLoanInterest" type="number" min="0" step="200" value="${a.annualLoanInterest}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Capital restant dû (€)</label>
+              <input id="m-debtRemaining" type="number" min="0" step="1000" value="${a.debtRemaining}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Mensualité de crédit (€/mois)</label>
+              <input id="m-monthlyPayment" type="number" min="0" step="50" value="${a.monthlyPayment}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Taux crédit (%)</label>
+              <input id="m-loanRate" type="number" min="0" max="10" step="0.05" value="${a.loanRate}" class="field-input tabular-nums" />
+            </div>
+          </div>`;
+      } else if (a.type === 'nue_propriete') {
+        specificFields = `
+          <div class="p-2.5 rounded-lg tint-primary text-xs mb-3">
+            <strong>Barème fiscal art. 669 CGI</strong> : la valeur fiscale de la nue-propriété est calculée automatiquement selon l'âge de l'usufruitier (ou la durée fixe).
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Valeur en pleine propriété (€)</label>
+              <input id="m-fullOwnershipValue" type="number" min="0" step="5000" value="${a.fullOwnershipValue}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Type de démembrement</label>
+              <select id="m-usufructType" class="field-input">
+                <option value="viager" ${a.usufructType === 'viager' ? 'selected' : ''}>Viager (selon âge de l'usufruitier)</option>
+                <option value="temporaire" ${a.usufructType === 'temporaire' ? 'selected' : ''}>Temporaire (durée fixe, ex. bailleur)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Âge de l'usufruitier (si viager)</label>
+              <input id="m-usufructuaryAge" type="number" min="18" max="105" value="${a.usufructuaryAge}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Durée restante estimée (années)</label>
+              <input id="m-remainingYears" type="number" min="1" max="40" value="${a.remainingYears}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Origine du bien</label>
+              <select id="m-origin" class="field-input">
+                <option value="donation_parents" ${a.origin === 'donation_parents' ? 'selected' : ''}>Donation familiale (parents)</option>
+                <option value="achat_demembre" ${a.origin === 'achat_demembre' ? 'selected' : ''}>Achat en nue-propriété</option>
+                <option value="succession" ${a.origin === 'succession' ? 'selected' : ''}>Succession (démembrement légal)</option>
+              </select>
+            </div>
+            <div class="flex items-center pt-5">
+              <label class="flex items-center gap-2 text-xs cursor-pointer">
+                <input id="m-ifiExempt" type="checkbox" ${a.ifiExempt ? 'checked' : ''} class="accent-[var(--primary)]" />
+                <span>Hors assiette IFI (règle générale)</span>
+              </label>
+            </div>
+          </div>`;
+      } else {
+        specificFields = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="field-label">Enveloppe</label>
+              <select id="m-wrapper" class="field-input">
+                ${['PEA', 'PER', 'CTO', 'SCPI', 'Autre'].map(w => `<option value="${w}" ${a.wrapper === w ? 'selected' : ''}>${w}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Valorisation (€)</label>
+              <input id="m-balance" type="number" min="0" step="500" value="${a.balance}" class="field-input tabular-nums" />
+            </div>
+            <div>
+              <label class="field-label">Rendement estimé (% / an)</label>
+              <input id="m-expectedRate" type="number" min="0" max="20" step="0.5" value="${a.expectedRate}" class="field-input tabular-nums" />
+            </div>
+          </div>`;
+      }
+
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.className = 'modal-backdrop';
+      modalRoot.innerHTML = `<div class="surface-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <h3 class="text-sm font-semibold">${isEdit ? 'Modifier' : 'Identifier'} — ${esc(cat.title)}</h3>
+          <button id="m-close" class="btn-ghost px-2 py-1 text-xs cursor-pointer">✕</button>
+        </div>
+
+        <form id="asset-modal-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="field-label">Libellé du bien</label>
+              <input id="m-name" type="text" required value="${esc(a.name)}" class="field-input" />
+            </div>
+            <div>
+              <label class="field-label">Détention</label>
+              <select id="m-owner" class="field-input">
+                <option value="commun" ${a.owner === 'commun' ? 'selected' : ''}>Commun / Indivision</option>
+                <option value="declarant1" ${a.owner === 'declarant1' ? 'selected' : ''}>Déclarant 1</option>
+                <option value="declarant2" ${a.owner === 'declarant2' ? 'selected' : ''}>Conjoint / Décl. 2</option>
+              </select>
+            </div>
+          </div>
+
+          ${specificFields}
+
+          <div>
+            <label class="field-label">Remarques / caractéristiques complémentaires</label>
+            <input id="m-notes" type="text" value="${esc(a.notes || '')}" class="field-input" placeholder="Optionnel" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+            <button type="button" id="m-cancel" class="btn-secondary px-4 py-2 text-xs cursor-pointer">Annuler</button>
+            <button type="submit" class="btn-primary px-4 py-2 text-xs cursor-pointer">${isEdit ? 'Enregistrer' : 'Ajouter au patrimoine'}</button>
+          </div>
+        </form>
+      </div>`;
+
+      const close = () => { modalRoot.className = 'hidden'; modalRoot.innerHTML = ''; };
+      document.getElementById('m-close').onclick = close;
+      document.getElementById('m-cancel').onclick = close;
+      modalRoot.onclick = e => { if (e.target === modalRoot) close(); };
+
+      // Auto-update livret preset when changing subType
+      const subSel = document.getElementById('m-subType');
+      if (subSel) {
+        subSel.onchange = () => {
+          const p = LIVRET_PRESETS[subSel.value];
+          if (p) {
+            document.getElementById('m-rate').value = p.rate;
+            document.getElementById('m-taxFree').checked = p.taxFree;
+          }
+        };
+      }
+
+      document.getElementById('asset-modal-form').onsubmit = e => {
+        e.preventDefault();
+        const num = id => Number(document.getElementById(id)?.value) || 0;
+        const val = id => document.getElementById(id)?.value || '';
+        const chk = id => Boolean(document.getElementById(id)?.checked);
+
+        const updated = {
+          ...a,
+          name: val('m-name').trim() || cat.title,
+          owner: val('m-owner'),
+          notes: val('m-notes').trim()
+        };
+
+        if (a.type === 'livret') {
+          updated.subType = val('m-subType');
+          updated.balance = num('m-balance');
+          updated.rate = num('m-rate');
+          updated.taxFree = chk('m-taxFree');
+        } else if (a.type === 'assurance_vie') {
+          updated.insurer = val('m-insurer');
+          updated.openYear = num('m-openYear');
+          updated.balance = num('m-balance');
+          updated.totalPremiums = num('m-totalPremiums');
+          updated.euroShare = num('m-euroShare');
+          updated.fees = num('m-fees');
+          updated.euroRate = num('m-euroRate');
+          updated.ucRate = num('m-ucRate');
+          updated.beneficiaryClause = val('m-beneficiaryClause');
+        } else if (a.type === 'cat') {
+          updated.bank = val('m-bank');
+          updated.balance = num('m-balance');
+          updated.rate = num('m-rate');
+          updated.maturityDate = val('m-maturityDate');
+          updated.taxMode = val('m-taxMode');
+        } else if (a.type === 'pel' || a.type === 'cel') {
+          updated.balance = num('m-balance');
+          updated.openYear = num('m-openYear');
+          updated.rate = num('m-rate');
+          if (a.type === 'pel') updated.monthlyDeposit = num('m-monthlyDeposit');
+        } else if (a.type === 'peg') {
+          updated.company = val('m-company');
+          updated.balance = num('m-balance');
+          updated.availableBalance = num('m-availableBalance');
+          updated.annualMatching = num('m-annualMatching');
+          updated.allocation = val('m-allocation');
+          updated.expectedRate = num('m-expectedRate');
+        } else if (a.type === 'maison') {
+          updated.usage = val('m-usage');
+          updated.marketValue = num('m-marketValue');
+          updated.debtRemaining = num('m-debtRemaining');
+          updated.loanRate = num('m-loanRate');
+          updated.monthlyPayment = num('m-monthlyPayment');
+          updated.loanEndYear = num('m-loanEndYear');
+          updated.propertyTax = num('m-propertyTax');
+          updated.dpe = val('m-dpe');
+          updated.monthlyRent = num('m-monthlyRent');
+        } else if (a.type === 'jeanbrun') {
+          updated.propertyKind = val('m-propertyKind');
+          updated.rentTier = val('m-rentTier');
+          updated.purchasePrice = num('m-purchasePrice');
+          updated.marketValue = updated.purchasePrice;
+          updated.startYear = num('m-startYear');
+          updated.monthlyRent = num('m-monthlyRent');
+          updated.annualCharges = num('m-annualCharges');
+          updated.annualLoanInterest = num('m-annualLoanInterest');
+          updated.debtRemaining = num('m-debtRemaining');
+          updated.monthlyPayment = num('m-monthlyPayment');
+          updated.loanRate = num('m-loanRate');
+        } else if (a.type === 'nue_propriete') {
+          updated.fullOwnershipValue = num('m-fullOwnershipValue');
+          updated.usufructType = val('m-usufructType');
+          updated.usufructuaryAge = num('m-usufructuaryAge');
+          updated.remainingYears = num('m-remainingYears');
+          updated.origin = val('m-origin');
+          updated.ifiExempt = chk('m-ifiExempt');
+        } else {
+          updated.wrapper = val('m-wrapper');
+          updated.balance = num('m-balance');
+          updated.expectedRate = num('m-expectedRate');
+        }
+
+        state.isDemo = false;
+        if (isEdit) {
+          const idx = state.assets.findIndex(x => x.id === updated.id);
+          if (idx >= 0) state.assets[idx] = updated;
+        } else {
+          state.assets.push(updated);
+        }
+        saveState();
+        close();
+        render();
+      };
+    }
+
+    function getDefaultAssetByType(type) {
+      const base = { id: uid('a'), owner: 'commun', notes: '' };
+      switch (type) {
+        case 'livret': return { ...base, category: 'mobilier', type, name: 'Livret A', subType: 'Livret A', balance: 15000, rate: 1.70, taxFree: true };
+        case 'assurance_vie': return { ...base, category: 'mobilier', type, name: 'Assurance-Vie', insurer: '', balance: 50000, totalPremiums: 42000, openYear: 2018, premiumsBefore70: 42000, premiumsAfter70: 0, euroShare: 60, euroRate: 2.8, ucRate: 5.5, fees: 0.70, beneficiaryClause: 'standard' };
+        case 'cat': return { ...base, category: 'mobilier', type, name: 'Compte à Terme', bank: '', balance: 25000, rate: 2.80, maturityDate: '2027-06', taxMode: 'pfu' };
+        case 'pel': return { ...base, category: 'mobilier', type, name: 'PEL', balance: 30000, openYear: 2015, rate: 2.00, monthlyDeposit: 45 };
+        case 'cel': return { ...base, category: 'mobilier', type, name: 'CEL', balance: 8000, openYear: 2019, rate: 1.25 };
+        case 'peg': return { ...base, category: 'mobilier', type, name: 'PEG / PEE', company: '', balance: 25000, availableBalance: 10000, annualMatching: 1500, allocation: 'equilibre', expectedRate: 4.5 };
+        case 'maison': return { ...base, category: 'immobilier', type, name: 'Maison — Résidence Principale', usage: 'rp', marketValue: 380000, debtRemaining: 120000, loanRate: 1.80, monthlyPayment: 1250, loanEndYear: 2036, propertyTax: 1800, monthlyRent: 0, dpe: 'C' };
+        case 'jeanbrun': return { ...base, category: 'immobilier', type, name: 'Appartement Jeanbrun', propertyKind: 'neuf', rentTier: 'intermediaire', purchasePrice: 220000, marketValue: 220000, startYear: 2026, monthlyRent: 720, annualCharges: 1700, annualLoanInterest: 6000, debtRemaining: 200000, loanRate: 3.35, monthlyPayment: 1120, loanEndYear: 2046, dpe: 'A' };
+        case 'nue_propriete': return { ...base, category: 'immobilier', type, name: 'Maison en Nue-Propriété', fullOwnershipValue: 300000, usufructType: 'viager', usufructuaryAge: 75, remainingYears: 12, origin: 'donation_parents', ifiExempt: true };
+        default: return { ...base, category: 'mobilier', type: 'autre_mobilier', name: 'PEA / PER / SCPI', wrapper: 'PEA', balance: 20000, expectedRate: 6.0 };
+      }
+    }
+
+    function openQuickDescribeModal() {
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.className = 'modal-backdrop';
+      modalRoot.innerHTML = `<div class="surface-card w-full max-w-xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <h3 class="text-sm font-semibold">Décrire votre situation en langage naturel</h3>
+          <button id="qd-close" class="btn-ghost px-2 py-1 text-xs cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">Décrivez librement votre foyer, votre fiche d'impôt et vos biens. L'outil extraira automatiquement vos données pour pré-remplir votre patrimoine.</p>
+        <textarea id="qd-text" rows="5" class="field-input text-xs" placeholder="Exemple : Nous sommes mariés (séparation de biens), 50 et 48 ans, 2 enfants. RFR 105 000 €, 3 parts, plafond PER 12 000 €. Nous avons un Livret A de 22 950 €, assurance vie de 90 000 €, PEL de 35 000 €, PEG de 28 000 €, maison de 450 000 €, appartement en Jeanbrun de 240 000 € et maison en nue-propriété de 320 000 €."></textarea>
+        <div id="qd-preview" class="hidden surface-subtle p-3 text-xs space-y-1"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+          <label class="flex items-center gap-2 text-xs cursor-pointer">
+            <input id="qd-replace" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>Remplacer le dossier actuel</span>
+          </label>
+          <div class="flex gap-2">
+            <button id="qd-analyze" type="button" class="btn-secondary px-3 py-1.5 text-xs cursor-pointer">Analyser</button>
+            <button id="qd-apply" type="button" class="btn-primary px-3 py-1.5 text-xs cursor-pointer">Appliquer</button>
+          </div>
+        </div>
+      </div>`;
+
+      const close = () => { modalRoot.className = 'hidden'; modalRoot.innerHTML = ''; };
+      document.getElementById('qd-close').onclick = close;
+      modalRoot.onclick = e => { if (e.target === modalRoot) close(); };
+
+      let lastParsed = null;
+      const runParse = () => {
+        lastParsed = parseFreeDescription(document.getElementById('qd-text').value);
+        const box = document.getElementById('qd-preview');
+        box.classList.remove('hidden');
+        if (lastParsed.summaryLines.length === 0) {
+          box.innerHTML = `<span class="text-[var(--warning)]">Aucun élément structuré détecté — précisez des montants en € (ex: "Livret A 20 000 €", "RFR 85 000 €").</span>`;
+        } else {
+          box.innerHTML = `<div class="font-semibold mb-1">Éléments reconnus (${lastParsed.summaryLines.length}) :</div><ul class="list-disc pl-4 space-y-0.5">${lastParsed.summaryLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+        }
+      };
+
+      document.getElementById('qd-analyze').onclick = runParse;
+      document.getElementById('qd-apply').onclick = () => {
+        runParse();
+        if (lastParsed && lastParsed.summaryLines.length > 0) {
+          applyParsedUpdates(lastParsed, document.getElementById('qd-replace').checked);
+          close();
+        }
+      };
+    }
+
+    function openFolderModal() {
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.className = 'modal-backdrop';
+      modalRoot.innerHTML = `<div class="surface-card w-full max-w-md p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <h3 class="text-sm font-semibold">Gérer le dossier patrimonial</h3>
+          <button id="fm-close" class="btn-ghost px-2 py-1 text-xs cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">Toutes vos données sont enregistrées uniquement en local dans votre navigateur.</p>
+        <div class="space-y-2">
+          <button id="fm-empty" class="w-full btn-secondary text-left px-3.5 py-2.5 text-xs cursor-pointer">
+            <div class="font-semibold">Partir d'un dossier vierge</div>
+            <div class="text-[var(--muted-foreground)]">Efface les données d'exemple pour saisir votre propre situation.</div>
+          </button>
+          <button id="fm-demo" class="w-full btn-secondary text-left px-3.5 py-2.5 text-xs cursor-pointer">
+            <div class="font-semibold">Charger le dossier exemple complet</div>
+            <div class="text-[var(--muted-foreground)]">Restaure un foyer type avec Livrets, AV, CAT, PEL, CEL, PEG, Maison, Jeanbrun et Nue-Propriété.</div>
+          </button>
+        </div>
+      </div>`;
+      const close = () => { modalRoot.className = 'hidden'; modalRoot.innerHTML = ''; };
+      document.getElementById('fm-close').onclick = close;
+      modalRoot.onclick = e => { if (e.target === modalRoot) close(); };
+      document.getElementById('fm-empty').onclick = () => {
+        state = createEmptyState();
+        saveState();
+        close();
+        activeTab = 'family';
+        render();
+      };
+      document.getElementById('fm-demo').onclick = () => {
+        state = createDemoState();
+        saveState();
+        close();
+        render();
+      };
+    }
+
+    // =========================================================================
+    // 12. LIAISON DES ÉVÉNEMENTS
+    // =========================================================================
+    function bindGlobalEvents() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.onclick = () => {
+          activeTab = btn.dataset.tab;
+          render();
+        };
+      });
+
+      document.getElementById('btn-quick-describe').onclick = openQuickDescribeModal;
+      document.getElementById('btn-reset').onclick = openFolderModal;
+
+      document.getElementById('btn-export').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `patrimoine_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const dlAppBtn = document.getElementById('btn-download-app');
+      if (dlAppBtn) {
+        dlAppBtn.onclick = () => {
+          const styleEl = document.getElementById('app-styles');
+          const scriptEl = document.getElementById('app-script');
+          const appClone = document.getElementById('app').cloneNode(true);
+          const mc = appClone.querySelector('#main-content');
+          if (mc) mc.innerHTML = '';
+          const htmlOut = [
+            '<!DOCTYPE html>',
+            '<html lang="fr">',
+            '<head>',
+            '  <meta charset="UTF-8" />',
+            '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+            '  <title>Patrimoine & Stratégie — Gestionnaire de Patrimoine Personnel</title>',
+            '  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></' + 'script>',
+            '  <style id="app-styles">' + (styleEl ? styleEl.textContent : '') + '</style>',
+            '</head>',
+            '<body class="min-h-screen antialiased">',
+            '  ' + appClone.outerHTML,
+            '  <div id="modal-root" class="hidden"></div>',
+            '  <script id="app-script">' + (scriptEl ? scriptEl.textContent : '') + '</' + 'script>',
+            '</body>',
+            '</html>'
+          ].join('\n');
+          const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'gestionnaire_patrimoine.html';
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+      }
+
+      const themeBtn = document.getElementById('btn-theme-standalone');
+      if (themeBtn) {
+        themeBtn.onclick = () => {
+          const next = standaloneTheme === 'dark' ? 'light' : 'dark';
+          applyStandaloneTheme(next);
+          try { localStorage.setItem(THEME_PREF_KEY, next); } catch (e) {}
+          render();
+        };
+      }
+
+      document.getElementById('input-import').onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && parsed.family && parsed.tax && Array.isArray(parsed.assets)) {
+              state = parsed;
+              state.isDemo = false;
+              saveState();
+              render();
+            }
+          } catch (err) {
+            alert('Fichier JSON invalide.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+    }
+
+    function bindViewEvents(a) {
+      // Navigation links inside views
+      document.querySelectorAll('[data-goto]').forEach(el => {
+        el.onclick = () => { activeTab = el.dataset.goto; render(); };
+      });
+
+      // Overview controls
+      const projYears = document.getElementById('proj-years');
+      if (projYears) {
+        projYears.onchange = () => { projectionYears = Number(projYears.value); render(); };
+      }
+      const projExtra = document.getElementById('proj-extra');
+      if (projExtra) {
+        projExtra.oninput = () => { projectionExtraMonthly = Number(projExtra.value); render(); };
+      }
+
+      // Family & Tax inputs
+      const bindField = (id, obj, key, isNum = false, isBool = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const handler = () => {
+          state.isDemo = false;
+          obj[key] = isBool ? el.checked : isNum ? (Number(el.value) || 0) : el.value;
+          saveState();
+          render();
+        };
+        el.onchange = handler;
+      };
+
+      if (activeTab === 'family') {
+        bindField('fam-status', state.family, 'status');
+        bindField('fam-regime', state.family, 'regime');
+        bindField('fam-age1', state.family, 'age1', true);
+        bindField('fam-age2', state.family, 'age2', true);
+        bindField('fam-savings', state.family, 'monthlySavings', true);
+        bindField('fam-risk', state.family, 'riskProfile');
+        bindField('fam-testament', state.family, 'hasTestament', false, true);
+        bindField('fam-ddv', state.family, 'hasDonationDernierVivant', false, true);
+        bindField('fam-notes', state.family, 'notes');
+
+        bindField('tax-rfr', state.tax, 'rfr', true);
+        bindField('tax-rni', state.tax, 'netTaxableIncome', true);
+        bindField('tax-parts', state.tax, 'parts', true);
+        bindField('tax-paid', state.tax, 'taxPaid', true);
+        bindField('tax-per', state.tax, 'perPlafond', true);
+        bindField('tax-pas', state.tax, 'pasRate', true);
+        bindField('tax-foncier', state.tax, 'foncierNet', true);
+        bindField('tax-rcm', state.tax, 'rcm', true);
+
+        const syncParts = document.getElementById('btn-sync-parts');
+        if (syncParts) {
+          syncParts.onclick = () => {
+            state.tax.parts = computeSuggestedParts(state.family);
+            saveState();
+            render();
+          };
+        }
+
+        const addChild = document.getElementById('btn-add-child');
+        if (addChild) {
+          addChild.onclick = () => {
+            state.isDemo = false;
+            state.family.children.push({ id: uid('c'), name: `Enfant ${state.family.children.length + 1}`, age: 10, fiscallyDependent: true });
+            state.tax.parts = computeSuggestedParts(state.family);
+            saveState();
+            render();
+          };
+        }
+
+        document.querySelectorAll('[data-child-field]').forEach(el => {
+          el.onchange = () => {
+            const idx = Number(el.dataset.childIdx);
+            const field = el.dataset.childField;
+            if (!state.family.children[idx]) return;
+            state.family.children[idx][field] = field === 'fiscallyDependent' ? el.checked : field === 'age' ? Number(el.value) : el.value;
+            if (field === 'fiscallyDependent') state.tax.parts = computeSuggestedParts(state.family);
+            saveState();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-remove-child]').forEach(el => {
+          el.onclick = () => {
+            state.family.children.splice(Number(el.dataset.removeChild), 1);
+            state.tax.parts = computeSuggestedParts(state.family);
+            saveState();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-toggle-obj]').forEach(el => {
+          el.onclick = () => {
+            const id = el.dataset.toggleObj;
+            const list = state.family.objectives || [];
+            const idx = list.indexOf(id);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(id);
+            state.family.objectives = list;
+            saveState();
+            render();
+          };
+        });
+
+        const parseTaxBtn = document.getElementById('btn-parse-tax');
+        if (parseTaxBtn) {
+          parseTaxBtn.onclick = () => {
+            const txt = document.getElementById('tax-paste').value;
+            const parsed = parseFreeDescription(txt);
+            if (Object.keys(parsed.tax).length > 0) {
+              Object.assign(state.tax, parsed.tax);
+              state.isDemo = false;
+              saveState();
+              render();
+            }
+          };
+        }
+      }
+
+      // Assets tab events
+      if (activeTab === 'assets') {
+        document.querySelectorAll('[data-add-type]').forEach(btn => {
+          btn.onclick = () => openAssetModal(btn.dataset.addType);
+        });
+        document.querySelectorAll('[data-filter]').forEach(btn => {
+          btn.onclick = () => { assetFilter = btn.dataset.filter; render(); };
+        });
+        document.querySelectorAll('[data-edit-asset]').forEach(btn => {
+          btn.onclick = () => {
+            const item = state.assets.find(x => x.id === btn.dataset.editAsset);
+            if (item) openAssetModal(item.type, item);
+          };
+        });
+        document.querySelectorAll('[data-delete-asset]').forEach(btn => {
+          btn.onclick = () => {
+            state.assets = state.assets.filter(x => x.id !== btn.dataset.deleteAsset);
+            state.isDemo = false;
+            saveState();
+            render();
+          };
+        });
+      }
+
+      // Advisor chat events
+      if (activeTab === 'advisor') {
+        const msgBox = document.getElementById('chat-messages');
+        if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+
+        const sendChat = text => {
+          const trimmed = String(text || '').trim();
+          if (!trimmed) return;
+          state.chatHistory.push({ id: uid('m'), role: 'user', text: trimmed });
+          const reply = generateAdvisorReply(trimmed);
+          state.chatHistory.push({ id: uid('m'), role: 'bot', html: reply.text, action: reply.action || null });
+          if (state.chatHistory.length > 40) state.chatHistory = state.chatHistory.slice(-40);
+          saveState();
+          render();
+        };
+
+        const form = document.getElementById('chat-form');
+        if (form) {
+          form.onsubmit = e => {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            sendChat(inp.value);
+          };
+        }
+
+        document.querySelectorAll('[data-quick-prompt]').forEach(btn => {
+          btn.onclick = () => sendChat(btn.dataset.quickPrompt);
+        });
+
+        document.querySelectorAll('[data-apply-chat-action]').forEach(btn => {
+          btn.onclick = () => {
+            const actId = btn.dataset.applyChatAction;
+            const parsed = pendingChatActions[actId];
+            if (parsed) {
+              applyParsedUpdates(parsed, false);
+              const msg = state.chatHistory.find(m => m.action && m.action.id === actId);
+              if (msg) msg.action.applied = true;
+              state.chatHistory.push({
+                id: uid('m'),
+                role: 'bot',
+                html: `<p>C'est enregistré dans votre patrimoine ! Tous les calculs (patrimoine net, TMI, IFI et recommandations) ont été mis à jour.</p>`
+              });
+              saveState();
+              render();
+            }
+          };
+        });
+
+        const clearBtn = document.getElementById('btn-clear-chat');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            state.chatHistory = [];
+            saveState();
+            render();
+          };
+        }
+      }
+    }
+
+    // =========================================================================
+    // 13. INITIALISATION
+    // =========================================================================
+    bindGlobalEvents();
+    render();
+    window.addEventListener('themechange', render);
+  })();
+  </script>
+</body>
+</html>
